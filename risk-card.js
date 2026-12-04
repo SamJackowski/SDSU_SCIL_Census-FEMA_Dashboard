@@ -1,6 +1,7 @@
 export function createRiskCard(ctx) {
   let activeData = null;
   const rawTractParquetCache = new Map();
+  const CARD_LOCKED_YEAR = 2023; // FEMA NRI & ACS benchmark baseline year
 
   const backdrop = document.getElementById("riskCardBackdrop");
   const content = document.getElementById("riskCardContent");
@@ -230,10 +231,18 @@ export function createRiskCard(ctx) {
     };
   }
 
-  async function open(locationId, geographyType = "county") {
+  async function open(locationId, geographyType = "county", options = {}) {
     const state = ctx.getState();
     const rows = ctx.getRows();
-    const cachedCountyRows = ctx.getCachedCountyRows();
+    let cachedCountyRows = ctx.getCachedCountyRows();
+    if ((!cachedCountyRows || !cachedCountyRows.length) && ctx.loadParquet) {
+      try {
+        const raw = await ctx.loadParquet("data/acs_county_year_fema_flood_risk.parquet");
+        cachedCountyRows = raw;
+      } catch (e) {
+        console.warn("Could not load county reference rows:", e);
+      }
+    }
     const countyLookup = await ctx.getCountyLookup();
     const tractStates = ctx.tractStates || {};
 
@@ -254,6 +263,20 @@ export function createRiskCard(ctx) {
       return;
     }
 
+    if (geographyType !== "global" && typeof ctx.getInfrastructureSummary === "function") {
+      try {
+        cardData.infrastructure = await ctx.getInfrastructureSummary({
+          geographyType,
+          geoid: cardData.geoid,
+          lon: options?.lon,
+          lat: options?.lat,
+        });
+      } catch (e) {
+        console.warn("Could not load infrastructure summary for risk card:", e);
+        cardData.infrastructure = null;
+      }
+    }
+
     activeData = cardData;
     renderCardModal(cardData);
     backdrop.removeAttribute("hidden");
@@ -263,10 +286,15 @@ export function createRiskCard(ctx) {
 
   function buildCountyCardData(fips, state, rows, cachedCountyRows, countyLookup) {
     const targetFips = String(fips).padStart(5, "0");
-    const candidateRows = rows.length && rows[0]?.GEOID?.length === 5 ? rows : (cachedCountyRows || []);
+    const candidateRows = (cachedCountyRows && cachedCountyRows.length)
+      ? cachedCountyRows
+      : (rows.length && rows[0]?.GEOID?.length === 5 ? rows : []);
     
-    // Find matching county row for the selected year, or fallback to any year
-    let row = candidateRows.find(r => String(r.GEOID).padStart(5, "0") === targetFips && Number(r.year) === Number(state.year));
+    // Lock insurance card to CARD_LOCKED_YEAR (2023 benchmark), falling back to 2024 or any available year
+    let row = candidateRows.find(r => String(r.GEOID).padStart(5, "0") === targetFips && Number(r.year) === CARD_LOCKED_YEAR);
+    if (!row) {
+      row = candidateRows.find(r => String(r.GEOID).padStart(5, "0") === targetFips && Number(r.year) === 2024);
+    }
     if (!row) {
       row = candidateRows.find(r => String(r.GEOID).padStart(5, "0") === targetFips);
     }
@@ -448,7 +476,7 @@ export function createRiskCard(ctx) {
       agriculture,
       geoid: targetFips,
       locationName: `${countyName}, ${stateName}`,
-      year: row.year || state.year || 2023,
+      year: Number(row.year) || CARD_LOCKED_YEAR,
       overallRating: row.fema_risk_rating || "Relatively Moderate",
       overallScore: row.fema_risk_score,
       totalEal,
@@ -484,11 +512,16 @@ export function createRiskCard(ctx) {
     const stateName = tractStates[stateFips] || `State FIPS ${stateFips}`;
     const tractShort = `Census Tract ${fullGeoid.slice(5)}`;
 
-    const targetYear = Number(state.year) || 2024;
+    const targetYear = CARD_LOCKED_YEAR;
 
-    // Get parent county reference row for context (matching year if available)
-    const candidateCountyRows = rows.length && rows[0]?.GEOID?.length === 5 ? rows : (cachedCountyRows || []);
+    // Get parent county reference row for context (locked to benchmark year 2023)
+    const candidateCountyRows = (cachedCountyRows && cachedCountyRows.length)
+      ? cachedCountyRows
+      : (rows.length && rows[0]?.GEOID?.length === 5 ? rows : []);
     let parentCountyRow = candidateCountyRows.find(r => String(r.GEOID).padStart(5, "0") === countyFips && Number(r.year) === targetYear);
+    if (!parentCountyRow) {
+      parentCountyRow = candidateCountyRows.find(r => String(r.GEOID).padStart(5, "0") === countyFips && Number(r.year) === 2024);
+    }
     if (!parentCountyRow) {
       parentCountyRow = candidateCountyRows.find(r => String(r.GEOID).padStart(5, "0") === countyFips) || {};
     }
@@ -552,7 +585,7 @@ export function createRiskCard(ctx) {
           }
         }
       }
-      // Match by fullGeoid and year (falling back to fullGeoid)
+      // Match by fullGeoid and locked benchmark year (falling back to fullGeoid)
       const match = stateRows.find(r => r.GEOID === fullGeoid && Number(r.year) === targetYear) ||
                     stateRows.find(r => r.GEOID === fullGeoid);
       if (match) {
@@ -774,7 +807,7 @@ export function createRiskCard(ctx) {
       geoid: fullGeoid,
       locationName: `${tractShort}, ${countyName}, ${stateName}`,
       parentCountyName: `${countyName}, ${stateName}`,
-      year: state.year || 2023,
+      year: CARD_LOCKED_YEAR,
       overallRating,
       overallScore: tractScore,
       totalEal,
@@ -802,7 +835,9 @@ export function createRiskCard(ctx) {
 
   function buildStateCardData(stateFips, state, rows, tractStates) {
     const fips = String(stateFips).padStart(2, "0");
-    const row = rows.find(r => String(r.GEOID).padStart(2, "0") === fips && Number(r.year) === Number(state.year)) ||
+    const targetYear = CARD_LOCKED_YEAR;
+    const row = rows.find(r => String(r.GEOID).padStart(2, "0") === fips && Number(r.year) === targetYear) ||
+                rows.find(r => String(r.GEOID).padStart(2, "0") === fips && Number(r.year) === 2024) ||
                 rows.find(r => String(r.GEOID).padStart(2, "0") === fips);
     if (!row) return null;
 
@@ -836,7 +871,7 @@ export function createRiskCard(ctx) {
       geographyType: "State",
       geoid: fips,
       locationName: stateName,
-      year: row.year || state.year || 2023,
+      year: Number(row.year) || CARD_LOCKED_YEAR,
       overallRating: row.fema_risk_rating || "Relatively Moderate",
       overallScore: row.fema_risk_score,
       totalEal,
@@ -859,7 +894,9 @@ export function createRiskCard(ctx) {
 
   function buildGlobalCardData(iso3, state, rows) {
     const code = String(iso3).toUpperCase();
-    const row = rows.find(r => String(r.GEOID).toUpperCase() === code && Number(r.year) === Number(state.year)) ||
+    const targetYear = CARD_LOCKED_YEAR;
+    const row = rows.find(r => String(r.GEOID).toUpperCase() === code && Number(r.year) === targetYear) ||
+                rows.find(r => String(r.GEOID).toUpperCase() === code && Number(r.year) === 2024) ||
                 rows.find(r => String(r.GEOID).toUpperCase() === code);
     if (!row) return null;
 
@@ -878,7 +915,7 @@ export function createRiskCard(ctx) {
       geographyType: "Country",
       geoid: code,
       locationName: countryName,
-      year: row.year || state.year || 2023,
+      year: Number(row.year) || CARD_LOCKED_YEAR,
       overallRating: row.inform_risk > 5 ? "High Risk" : "Moderate Risk",
       overallScore: row.inform_risk != null ? row.inform_risk * 10 : (row.ndgain_index != null ? row.ndgain_index : null),
       totalEal: null,
@@ -1220,6 +1257,9 @@ export function createRiskCard(ctx) {
     const phiUnderwriting = phiDeductible * phiClaims * phiMitigation; // ~0.9346
     const phiTotal = Math.max(0.45, Math.min(1.60, phiType * phiVintage * phiUnderwriting));
 
+    const isoProxy = data.infrastructure?.isoProxy || null;
+    const isoFactor = Number(isoProxy?.hoFactor) || 1.0;
+
     let cleanSfhBase;
     let cleanCondoBase;
     let neighborHoPremium;
@@ -1240,8 +1280,9 @@ export function createRiskCard(ctx) {
       // - User vintage code factor relative to neutral 1.0x baseline
       // - User prior claims factor
       // - User policy deductible factor
+      // - Estimated ISO Public Protection Class (nearest fire station proximity)
       const rcvRatio = neighborStructuralRcv > 0 ? (userStructuralRcv / neighborStructuralRcv) : 1.0;
-      userHoUnmitigated = neighborHoPremium * rcvRatio * userVintage.factor * userHoClaimMult * hoDedFactor;
+      userHoUnmitigated = neighborHoPremium * rcvRatio * userVintage.factor * userHoClaimMult * hoDedFactor * isoFactor;
 
       hoBaselineSource = isCondo
         ? `Census ACS B25141 (De-Biased Condo HO-6 Clean 1.0x Baseline; Raw ACS: $${empiricalHoVal.toLocaleString()}/yr)`
@@ -1253,7 +1294,7 @@ export function createRiskCard(ctx) {
       neighborHoPremium = isCondo ? cleanCondoBase : cleanSfhBase;
 
       const rcvRatio = neighborStructuralRcv > 0 ? (userStructuralRcv / neighborStructuralRcv) : 1.0;
-      userHoUnmitigated = neighborHoPremium * rcvRatio * userVintage.factor * userHoClaimMult * hoDedFactor;
+      userHoUnmitigated = neighborHoPremium * rcvRatio * userVintage.factor * userHoClaimMult * hoDedFactor * isoFactor;
       hoBaselineSource = isCondo ? "FEMA NRI Pure Loss Model (Condo HO-6)" : "FEMA NRI Pure Loss Rate Model";
       hoBaselineShort = isCondo ? "Actuarial HO-6" : "Actuarial Modeled";
     }
@@ -1382,6 +1423,13 @@ export function createRiskCard(ctx) {
     if (ded > 1000) {
       reasons.push(`higher policy deductible ($${ded.toLocaleString()}) saved approx. $${Math.round(userTotal * 0.08)}/yr`);
     }
+    if (isoProxy && isoProxy.rateDeltaPct !== 0) {
+      reasons.push(
+        isoProxy.rateDeltaPct < 0
+          ? `rapid fire response proximity (${isoProxy.ppcClass}) qualified for a ${isoProxy.rateDeltaPct}% fire protection credit`
+          : `extended distance from the nearest fire station (${isoProxy.ppcClass}) added a +${isoProxy.rateDeltaPct}% fire protection surcharge`
+      );
+    }
 
     const narrative = reasons.length > 0
       ? `Compared to ${data.geographyType === "Census Tract" ? "tract" : "county"} neighbors, your estimate is <strong>${Math.abs(pctDelta).toFixed(1)}% ${pctDelta >= 0 ? "higher" : "lower"}</strong> primarily because ${reasons.join(", and ")}.`
@@ -1389,6 +1437,7 @@ export function createRiskCard(ctx) {
 
     return {
       isCondo,
+      isoProxy,
       propertyType: inputs.propertyType || "single_family",
       rcvPctLabel: isCondo ? "22% Walls-In" : `${Math.round(marketTier.structureRatio * 100)}% RCV`,
       empiricalHoVal,
@@ -1538,7 +1587,7 @@ function renderCardModal(data) {
     content.innerHTML = `
       <div class="risk-card-print-header">
         <div class="print-brand">iCHARMrisk | Catastrophe Risk &amp; Underwriting Assessment Report</div>
-        <div class="print-meta">Evaluation Vintage: ${data.year} • Report Generated: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>
+        <div class="print-meta">Evaluation Vintage: ${data.year} Benchmark • Report Generated: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>
       </div>
 
       <div class="risk-card-header">
@@ -1548,7 +1597,7 @@ function renderCardModal(data) {
           <div class="risk-card-meta">
             <span><strong>GEOID / FIPS:</strong> ${ctx.escapeHtml(data.geoid)}</span>
             <span>•</span>
-            <span><strong>Evaluation Year:</strong> ${data.year}</span>
+            <span><strong>Evaluation Year:</strong> ${data.year} <span style="font-size:0.82em;opacity:0.85;font-weight:normal;">(Benchmark)</span></span>
             <span>•</span>
             <span><strong>Sources:</strong> ${isGlobal ? "UN OCHA, World Bank, ND-GAIN, WRI" : "FEMA NRI &amp; U.S. Census ACS"}</span>
           </div>
@@ -1857,6 +1906,72 @@ function renderCardModal(data) {
           </div>
         </div>
 
+        ${data.infrastructure ? `
+        <!-- Critical Infrastructure & ISO Fire Protection Proxy -->
+        <div class="risk-card-section infra-risk-section">
+          <div class="section-header">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <h3>🚒 Critical Infrastructure &amp; Emergency Response Proximity</h3>
+                <span class="section-sub">Bundled US HIFLD facility coverage (${ctx.escapeHtml(data.infrastructure.scopeLabel)}) and estimated ISO fire protection tier.</span>
+              </div>
+              <span class="infra-iso-badge iso-${data.infrastructure.isoProxy.badgeClass}">
+                🔥 Est. ISO ${ctx.escapeHtml(data.infrastructure.isoProxy.ppcClass)} (${data.infrastructure.isoProxy.rateDeltaPct > 0 ? "+" + data.infrastructure.isoProxy.rateDeltaPct + "%" : (data.infrastructure.isoProxy.rateDeltaPct < 0 ? data.infrastructure.isoProxy.rateDeltaPct + "%" : "Baseline")})
+              </span>
+            </div>
+          </div>
+
+          <div class="infra-risk-grid">
+            <div class="infra-risk-card">
+              <div class="infra-risk-top">
+                <span class="infra-risk-title">🏥 Hospitals</span>
+                <span class="infra-risk-count">${data.infrastructure.counts.hospitals.toLocaleString()} in ${data.geographyType === "State" ? "State" : "County"}</span>
+              </div>
+              ${data.infrastructure.nearest.hospitals ? `
+                <div class="infra-risk-nearest">${ctx.escapeHtml(data.infrastructure.nearest.hospitals.name)}</div>
+                <div class="infra-risk-meta">
+                  <strong>${data.infrastructure.nearest.hospitals.distanceMiles.toFixed(1)} mi</strong>
+                  ${data.infrastructure.nearest.hospitals.extra ? ` • ${ctx.escapeHtml(data.infrastructure.nearest.hospitals.extra)}` : ""}
+                  ${data.infrastructure.nearest.hospitals.city ? ` • ${ctx.escapeHtml(data.infrastructure.nearest.hospitals.city)}` : ""}
+                </div>
+              ` : `<div class="infra-risk-meta">No facility coordinates in immediate scope</div>`}
+            </div>
+
+            <div class="infra-risk-card">
+              <div class="infra-risk-top">
+                <span class="infra-risk-title">🚒 Fire Stations</span>
+                <span class="infra-risk-count">${data.infrastructure.counts.fire_stations.toLocaleString()} in ${data.geographyType === "State" ? "State" : "County"}</span>
+              </div>
+              ${data.infrastructure.nearest.fire_stations ? `
+                <div class="infra-risk-nearest">${ctx.escapeHtml(data.infrastructure.nearest.fire_stations.name)}</div>
+                <div class="infra-risk-meta">
+                  <strong>${data.infrastructure.nearest.fire_stations.distanceMiles.toFixed(1)} mi</strong>
+                  ${data.infrastructure.nearest.fire_stations.city ? ` • ${ctx.escapeHtml(data.infrastructure.nearest.fire_stations.city)}` : ""}
+                </div>
+              ` : `<div class="infra-risk-meta">${ctx.escapeHtml(data.infrastructure.isoProxy.basis)}</div>`}
+            </div>
+
+            <div class="infra-risk-card">
+              <div class="infra-risk-top">
+                <span class="infra-risk-title">🚓 Law Enforcement</span>
+                <span class="infra-risk-count">${data.infrastructure.counts.police_stations.toLocaleString()} in ${data.geographyType === "State" ? "State" : "County"}</span>
+              </div>
+              ${data.infrastructure.nearest.police_stations ? `
+                <div class="infra-risk-nearest">${ctx.escapeHtml(data.infrastructure.nearest.police_stations.name)}</div>
+                <div class="infra-risk-meta">
+                  <strong>${data.infrastructure.nearest.police_stations.distanceMiles.toFixed(1)} mi</strong>
+                  ${data.infrastructure.nearest.police_stations.city ? ` • ${ctx.escapeHtml(data.infrastructure.nearest.police_stations.city)}` : ""}
+                </div>
+              ` : `<div class="infra-risk-meta">No facility coordinates in immediate scope</div>`}
+            </div>
+          </div>
+
+          <div class="infra-risk-footnote">
+            <strong>ISO PPC Underwriting Proxy:</strong> ${ctx.escapeHtml(data.infrastructure.isoProxy.tierLabel)} (${ctx.escapeHtml(data.infrastructure.isoProxy.basis)}). Factored automatically into the Homeowners calculator below.
+          </div>
+        </div>
+        ` : ""}
+
         <!-- Interactive Property Underwriting & Insurance Premium Estimator -->
         <div class="risk-card-section insurance-calc-section">
           <div class="section-header">
@@ -2090,6 +2205,10 @@ function renderCardModal(data) {
                   <div class="calc-feature-item">
                     <span>Mitigation Credits:</span>
                     <span id="hoMitTag">None Applied</span>
+                  </div>
+                  <div class="calc-feature-item">
+                    <span>ISO Fire Protection:</span>
+                    <span id="hoIsoTag">-</span>
                   </div>
                   <div class="calc-feature-item">
                     <span>Prior Claim Impact:</span>
@@ -2532,6 +2651,7 @@ function renderCardModal(data) {
       const hoVintageTagEl = document.getElementById("hoVintageTag");
       const hoRateTagEl = document.getElementById("hoRateTag");
       const hoMitTagEl = document.getElementById("hoMitTag");
+      const hoIsoTagEl = document.getElementById("hoIsoTag");
       const hoClaimImpactTagEl = document.getElementById("hoClaimImpactTag");
 
       if (userHoPriceEl) userHoPriceEl.textContent = `$${res.userHoPremium.toLocaleString()} / yr`;
@@ -2624,6 +2744,17 @@ function renderCardModal(data) {
         } else {
           hoMitTagEl.textContent = "None Applied";
           hoMitTagEl.className = "";
+        }
+      }
+      if (hoIsoTagEl) {
+        if (res.isoProxy) {
+          const d = res.isoProxy.rateDeltaPct;
+          const deltaTxt = d > 0 ? ` (+${d}% Distance Load)` : (d < 0 ? ` (${d}% Fire Credit)` : " (Standard)");
+          hoIsoTagEl.textContent = `${res.isoProxy.ppcClass}${deltaTxt}`;
+          hoIsoTagEl.className = d > 0 ? "calc-impact-alert" : (d < 0 ? "calc-impact-clean" : "");
+        } else {
+          hoIsoTagEl.textContent = "Standard Baseline";
+          hoIsoTagEl.className = "";
         }
       }
       if (hoClaimImpactTagEl) {
@@ -2796,6 +2927,14 @@ function renderCardModal(data) {
       ["SFHA Flood Mitigation Discount", data.crs ? data.crs.discount : ""],
       ["Non-SFHA Flood Mitigation Discount", data.crs ? data.crs.nonSfhaDiscount : ""],
       ["CRS Classification Status", data.crs ? data.crs.type : ""],
+      ...(data.infrastructure ? [
+        ["Estimated ISO PPC Tier", `${data.infrastructure.isoProxy.ppcClass} (${data.infrastructure.isoProxy.basis})`],
+        ["Hospitals Count", data.infrastructure.counts.hospitals],
+        ["Nearest Hospital", data.infrastructure.nearest.hospitals ? `${data.infrastructure.nearest.hospitals.name} (${data.infrastructure.nearest.hospitals.distanceMiles.toFixed(1)} mi)` : ""],
+        ["Fire Stations Count", data.infrastructure.counts.fire_stations],
+        ["Nearest Fire Station", data.infrastructure.nearest.fire_stations ? `${data.infrastructure.nearest.fire_stations.name} (${data.infrastructure.nearest.fire_stations.distanceMiles.toFixed(1)} mi)` : ""],
+        ["Law Enforcement Count", data.infrastructure.counts.police_stations],
+      ] : []),
       ...(data.agriculture && data.agriculture.hasAgriculture ? [
         [],
         ["--- AGRICULTURAL CROP RISK & FEDERAL CROP INSURANCE DOSSIER (USDA RMA / FEMA NRI) ---"],
@@ -2857,6 +2996,7 @@ function renderCardModal(data) {
       data.totalEal ? `Total Expected Annual Loss (EAL): ${formatCurrency(data.totalEal)} / year` : null,
       topLossSummary ? `Primary Loss Cost Drivers: ${topLossSummary}` : null,
       data.crs ? `FEMA Flood Mitigation: CRS Class ${data.crs.class} (${data.crs.discount} SFHA Premium Discount • ${data.crs.type})` : null,
+      data.infrastructure ? `Critical Infrastructure: ${data.infrastructure.counts.hospitals} Hospitals, ${data.infrastructure.counts.fire_stations} Fire Stations, ${data.infrastructure.counts.police_stations} Law Enforcement | ISO Proxy: ${data.infrastructure.isoProxy.ppcClass} (${data.infrastructure.isoProxy.basis})` : null,
       data.medianYearBuilt ? `Housing Stock Vintage: Built ~${Math.round(data.medianYearBuilt)} (${codeAdvisory.era})` : null,
       `Social Vulnerability: ${data.socialVulnRating} (${data.socialVulnScore ? Number(data.socialVulnScore).toFixed(1) : "-"})`,
       `Community Resilience: ${data.resilienceRating} (${data.resilienceScore ? Number(data.resilienceScore).toFixed(1) : "-"})`,

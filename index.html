@@ -70,6 +70,8 @@
 
             <option value="agriculture">Agricultural</option>
 
+            <option value="live_risk">Live Risk (Alerts &amp; Infrastructure)</option>
+
             <option value="global">Global Variables (Climate, Disaster &amp; Resilience)</option>
 
             <optgroup label="El Niño Winters">
@@ -158,7 +160,7 @@
 
 
 
-                <label>Variable<select id="variableSelect" autocomplete="off"></select></label>
+                <label class="choropleth-only-field">Variable<select id="variableSelect" autocomplete="off"></select></label>
 
         <div class="year-animation-field">
 
@@ -368,7 +370,7 @@
 
       </div>
 
-        <label>Color palette<select id="colorScaleSelect">
+        <label class="choropleth-only-field">Color palette<select id="colorScaleSelect">
 
         <option>Viridis</option>
 
@@ -390,7 +392,7 @@
 
 
 
-        <label>Color range<select id="scaleModeSelect">
+        <label class="choropleth-only-field">Color range<select id="scaleModeSelect">
 
           <option value="robust">Robust (5th–95th percentile)</option>
 
@@ -398,9 +400,132 @@
 
         </select></label>
 
-        <span class="field-help">Robust range keeps extreme counties from flattening color differences. Outliers still appear and retain their true values in hover text.</span>
+        <span class="field-help choropleth-only-field">Robust range keeps extreme counties from flattening color differences. Outliers still appear and retain their true values in hover text.</span>
 
 
+
+        <div id="infraLayerControl" class="infra-sidebar-section hidden">
+          <div class="infra-sidebar-header">
+            <span>Live Risk &amp; Infrastructure</span>
+            <span class="infra-popover-source">US HIFLD</span>
+          </div>
+          <div class="infra-group-label">Emergency &amp; Vulnerable Care</div>
+          <label class="infra-option">
+            <input type="checkbox" class="infra-checkbox" data-infra-key="hospitals">
+            <span class="infra-dot" style="background:#ef4444;"></span>
+            <span class="infra-option-label">🏥 Hospitals</span>
+            <span class="infra-option-count" id="infraCount-hospitals"></span>
+          </label>
+          <label class="infra-option">
+            <input type="checkbox" class="infra-checkbox" data-infra-key="fire_stations">
+            <span class="infra-dot" style="background:#f97316;"></span>
+            <span class="infra-option-label">🚒 Fire Stations</span>
+            <span class="infra-option-count" id="infraCount-fire_stations"></span>
+          </label>
+          <label class="infra-option">
+            <input type="checkbox" class="infra-checkbox" data-infra-key="police_stations">
+            <span class="infra-dot" style="background:#3b82f6;"></span>
+            <span class="infra-option-label">🚓 Law Enforcement</span>
+            <span class="infra-option-count" id="infraCount-police_stations"></span>
+          </label>
+          <label class="infra-option">
+            <input type="checkbox" class="infra-checkbox" data-infra-key="shelters">
+            <span class="infra-dot" style="background:#10b981;"></span>
+            <span class="infra-option-label">🏫 Emergency Shelters</span>
+            <span class="infra-option-count" id="infraCount-shelters"></span>
+          </label>
+          <label class="infra-option">
+            <input type="checkbox" class="infra-checkbox" data-infra-key="nursing_homes">
+            <span class="infra-dot" style="background:#ec4899;"></span>
+            <span class="infra-option-label">🩺 Nursing Homes</span>
+            <span class="infra-option-count" id="infraCount-nursing_homes"></span>
+          </label>
+
+          <div class="infra-roads-divider">
+            <div class="infra-group-label">Lifelines &amp; Energy</div>
+            <label class="infra-option">
+              <input type="checkbox" class="infra-checkbox" data-infra-key="dams">
+              <span class="infra-dot" style="background:#06b6d4;"></span>
+              <span class="infra-option-label">💧 Hazard Dams</span>
+              <span class="infra-option-count" id="infraCount-dams"></span>
+            </label>
+            <label class="infra-option">
+              <input type="checkbox" class="infra-checkbox" data-infra-key="power_plants">
+              <span class="infra-dot" style="background:#eab308;"></span>
+              <span class="infra-option-label">⚡ Power Plants</span>
+              <span class="infra-option-count" id="infraCount-power_plants"></span>
+            </label>
+            <label class="infra-option">
+              <input type="checkbox" class="infra-checkbox" data-infra-key="airports">
+              <span class="infra-dot" style="background:#8b5cf6;"></span>
+              <span class="infra-option-label">✈️ Airports &amp; Heliports</span>
+              <span class="infra-option-count" id="infraCount-airports"></span>
+            </label>
+          </div>
+
+          <div class="infra-roads-divider">
+            <div class="infra-group-label">Map &amp; Hazard Overlays</div>
+            <label class="infra-option">
+              <input type="checkbox" id="infraRoadsCheckbox" class="infra-checkbox">
+              <span class="infra-dot" style="background:#fbbf24;"></span>
+              <span class="infra-option-label">🛣️ Road Network Overlay</span>
+            </label>
+            <label class="infra-option">
+              <input type="checkbox" id="infraRiversCheckbox" class="infra-checkbox">
+              <span class="infra-dot" style="background:#38bdf8;"></span>
+              <span class="infra-option-label">🌊 Rivers &amp; Waterways</span>
+              <span class="infra-option-count" id="infraCount-rivers"></span>
+            </label>
+            <label class="infra-option">
+              <input type="checkbox" id="infraNfhlCheckbox" class="infra-checkbox">
+              <span class="infra-dot" style="background:#0284c7;"></span>
+              <span class="infra-option-label">🟦 FEMA Flood Zones (z&ge;11)</span>
+            </label>
+            <div class="nws-alerts-row">
+              <label class="infra-option nws-option-flex">
+                <input type="checkbox" id="nwsAlertsCheckbox" class="infra-checkbox">
+                <span class="infra-dot" style="background:#a855f7;"></span>
+                <span class="infra-option-label">⛈️ Live NWS Alerts</span>
+                <span class="infra-option-count" id="nwsAlertsCount"></span>
+              </label>
+              <button type="button" id="nwsAlertsRefreshBtn" class="nws-refresh-btn hidden" title="Refresh live NWS alerts">↻</button>
+            </div>
+            <div id="nwsAlertsLegend" class="nws-alerts-legend hidden"></div>
+          </div>
+          <div id="infraStatusText" class="infra-status-text">Overlay nationwide facilities on the map.</div>
+          <div class="infra-route-box">
+            <div class="infra-route-controls">
+              <select id="infraRouteType" class="infra-route-select" aria-label="Facility type for routing">
+                <option value="all">All Checked / Hospitals+Fire</option>
+                <option value="hospitals">🏥 Hospitals</option>
+                <option value="fire_stations">🚒 Fire Stations</option>
+                <option value="police_stations">🚓 Law Enforcement</option>
+                <option value="shelters">🏫 Emergency Shelters</option>
+                <option value="nursing_homes">🩺 Nursing Homes</option>
+                <option value="airports">✈️ Airports</option>
+                <option value="dams">💧 Hazard Dams</option>
+                <option value="power_plants">⚡ Power Plants</option>
+              </select>
+              <select id="infraRouteCount" class="infra-route-select infra-route-count" aria-label="Number of nearest facilities">
+                <option value="3" selected>Top 3</option>
+                <option value="5">Top 5</option>
+                <option value="10">Top 10</option>
+              </select>
+            </div>
+            <div class="infra-route-actions">
+              <button type="button" id="infraRoutePickBtn" class="infra-route-btn">📍 Route from Map Point</button>
+              <button type="button" id="infraRouteClearBtn" class="infra-route-clear-btn hidden" title="Clear routes">Clear</button>
+            </div>
+            <div id="infraAddressBox" class="infra-address-box hidden">
+              <div class="infra-address-row">
+                <input type="text" id="infraAddressInput" class="infra-address-input" placeholder="Enter address, city, or ZIP..." autocomplete="off" aria-autocomplete="list" aria-controls="infraAddressSuggestions">
+                <button type="button" id="infraAddressSearchBtn" class="infra-address-btn">Search</button>
+              </div>
+              <div id="infraAddressSuggestions" class="infra-address-suggestions hidden" role="listbox"></div>
+            </div>
+            <div id="infraRouteResults" class="infra-route-results hidden"></div>
+          </div>
+        </div>
 
         <button type="submit">Apply filters</button>
 
@@ -520,6 +645,7 @@
 
             <button type="button" id="closeCompareBtn" class="compare-close-btn" title="Exit comparison mode" aria-label="Exit compare mode">&times;</button>
           </div>
+
         </div>
 
         <div id="interactiveColorbar" class="interactive-colorbar">

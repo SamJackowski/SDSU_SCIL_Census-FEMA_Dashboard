@@ -15,6 +15,8 @@ import { createRiskCard } from "./risk-card.js";
 import { createMapCompare } from "./compare-map.js";
 import { createBivariateMap } from "./bivariate-map.js";
 import { initMapExporter } from "./map-exporter.js";
+import { createInfrastructureLayer } from "./infrastructure-layer.js";
+import { createWeatherAlertsLayer } from "./weather-alerts.js";
 
 
 
@@ -275,6 +277,8 @@ Object.entries(EVENT_CONFIGS).forEach(([id, event]) => {
 
 
 const isAnnualMode = (mode) => ["census", "fema", "agriculture", "annual"].includes(mode);
+
+const isLiveRiskMode = (mode = state.dataMode) => mode === "live_risk";
 
 function currentEventConfig() {
 
@@ -1194,6 +1198,112 @@ const YEAR_ANIMATION_INTERVAL = 900;
 const DEFAULT_MAP_CENTER = [-90, 39.8];
 
 const MAP_FIT_PADDING = { top: 45, bottom: 45, left: 45, right: 135 };
+
+let isRestoringUrlState = false;
+let pendingUrlCamera = null;
+let urlHashSyncTimer = null;
+
+function parseUrlHashState() {
+  try {
+    const raw = (window.location.hash || "").replace(/^#/, "");
+    if (!raw || !raw.includes("=")) return {};
+    const params = new URLSearchParams(raw);
+    const out = {};
+    if (params.get("mode")) out.mode = params.get("mode");
+    if (params.get("geo")) out.geo = params.get("geo");
+    if (params.get("var")) out.var = params.get("var");
+    if (params.get("yr")) out.yr = Number(params.get("yr"));
+    if (params.get("st")) out.st = params.get("st").split(",").map((s) => s.trim()).filter(Boolean);
+    if (params.get("cnty")) out.cnty = params.get("cnty");
+    if (params.get("pal")) out.pal = params.get("pal");
+    if (params.get("sc")) out.sc = params.get("sc");
+    if (params.get("tab")) out.tab = params.get("tab");
+    if (params.get("theme")) out.theme = params.get("theme");
+    if (params.get("infra")) out.infra = params.get("infra").split(",").map((s) => s.trim()).filter(Boolean);
+    if (params.get("roads") === "1") out.roads = true;
+    if (params.get("rivers") === "1") out.rivers = true;
+    if (params.get("nfhl") === "1") out.nfhl = true;
+    if (params.get("alerts") === "1") out.alerts = true;
+    const lat = Number(params.get("lat"));
+    const lng = Number(params.get("lng"));
+    const z = Number(params.get("z"));
+    if (Number.isFinite(lat) && Number.isFinite(lng) && Number.isFinite(z) && z >= 0.5 && z <= 22) {
+      out.camera = { lat, lng, z };
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+const initialHashState = parseUrlHashState();
+if (initialHashState.camera) {
+  pendingUrlCamera = initialHashState.camera;
+}
+
+function buildUrlHashString() {
+  const params = new URLSearchParams();
+  if (state.dataMode && state.dataMode !== "census") params.set("mode", state.dataMode);
+  if (state.geography && state.geography !== "county") params.set("geo", state.geography);
+  if (state.variable) params.set("var", state.variable);
+  if (Number.isFinite(Number(state.year))) params.set("yr", String(state.year));
+  if (Array.isArray(state.selectedStates) && state.selectedStates.length) {
+    params.set("st", state.selectedStates.join(","));
+  }
+  if (state.countyKey && state.countyKey !== "All counties") {
+    params.set("cnty", state.countyKey);
+  }
+  if (state.colorScale && state.colorScale !== "Viridis") {
+    params.set("pal", state.colorScale);
+  }
+  if (state.scaleMode && state.scaleMode !== "robust") {
+    params.set("sc", state.scaleMode);
+  }
+  if (state.activeTab && state.activeTab !== "map") {
+    params.set("tab", state.activeTab);
+  }
+  params.set("theme", isDarkMode() ? "dark" : "light");
+
+  if (tractMap) {
+    const c = tractMap.getCenter();
+    const z = tractMap.getZoom();
+    if (c && Number.isFinite(c.lat) && Number.isFinite(c.lng) && Number.isFinite(z)) {
+      params.set("lat", c.lat.toFixed(3));
+      params.set("lng", c.lng.toFixed(3));
+      params.set("z", z.toFixed(2));
+    }
+  }
+
+  if (typeof infraLayer !== "undefined") {
+    const activeInfra = infraLayer.getActiveKeys();
+    if (activeInfra.length) params.set("infra", activeInfra.join(","));
+    if (infraLayer.isRoadsOverlayEnabled?.()) params.set("roads", "1");
+    if (infraLayer.isRiversOverlayEnabled?.()) params.set("rivers", "1");
+    if (infraLayer.isFloodZonesEnabled?.()) params.set("nfhl", "1");
+  }
+  if (typeof weatherAlertsLayer !== "undefined" && weatherAlertsLayer.isEnabled()) {
+    params.set("alerts", "1");
+  }
+
+  const str = params.toString();
+  return str ? `#${str}` : "";
+}
+
+function scheduleUrlHashSync() {
+  if (isRestoringUrlState) return;
+  if (urlHashSyncTimer) clearTimeout(urlHashSyncTimer);
+  urlHashSyncTimer = setTimeout(() => {
+    urlHashSyncTimer = null;
+    try {
+      const nextHash = buildUrlHashString();
+      if (nextHash && window.location.hash !== nextHash) {
+        history.replaceState(null, "", nextHash);
+      }
+    } catch {
+      // Ignore history restrictions in sandboxed origins
+    }
+  }, 240);
+}
 
 
 
@@ -4447,6 +4557,12 @@ function setTheme(theme, { save = true, rerender = true } = {}) {
 
   }
 
+  if (save) {
+
+    scheduleUrlHashSync();
+
+  }
+
 }
 
 
@@ -4455,9 +4571,17 @@ function initializeTheme() {
 
   const savedTheme = localStorage.getItem("dashboard-theme");
 
+  const urlTheme = initialHashState.theme === "dark" || initialHashState.theme === "light"
+
+    ? initialHashState.theme
+
+    : null;
+
 
 
   const preferredTheme =
+
+    urlTheme ||
 
     savedTheme ||
 
@@ -6223,6 +6347,42 @@ function renderVariableMetadata() {
 
 
 
+function syncLiveRiskModeUI() {
+  const live = isLiveRiskMode();
+  const infraCard = document.getElementById("infraLayerControl");
+  if (infraCard) {
+    infraCard.classList.toggle("hidden", !live);
+  }
+  document.querySelectorAll(".choropleth-only-field, .year-animation-field").forEach((el) => {
+    el.classList.toggle("hidden", live);
+  });
+  if (els.variableMetadata) {
+    els.variableMetadata.classList.toggle("hidden", live);
+  }
+  if (els.countyCardBtn && live) {
+    els.countyCardBtn.classList.add("hidden");
+    els.countyCardBtn.setAttribute("hidden", "");
+  }
+  const drawBtn = document.getElementById("drawPolygonBtn");
+  const compareBtn = document.getElementById("toggleCompareBtn");
+  const bivariateBtn = document.getElementById("toggleBivariateBtn");
+  [drawBtn, compareBtn, bivariateBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.disabled = live;
+    btn.classList.toggle("hidden", live);
+  });
+  if (live && els.drawSelectionNotice) {
+    els.drawSelectionNotice.classList.remove("active");
+  }
+  if (live) {
+    tractHoverPopup?.remove();
+  }
+  const bar = document.getElementById("interactiveColorbar");
+  if (bar) {
+    bar.classList.toggle("alerts-muted", live || (typeof weatherAlertsLayer !== "undefined" && weatherAlertsLayer.isEnabled()));
+  }
+}
+
 function renderVisibility() {
 
   const sections = {
@@ -6252,6 +6412,7 @@ function renderVisibility() {
   }
 
   document.body.dataset.activeTab = state.activeTab;
+  syncLiveRiskModeUI();
 
 
 
@@ -6271,7 +6432,7 @@ function renderVisibility() {
 
 function updateTabAvailability() {
 
-  const hasNoTimeSeries = isFemaVariable(state.variable) || state.variable === "median_homeowners_insurance";
+  const hasNoTimeSeries = isLiveRiskMode() || isFemaVariable(state.variable) || state.variable === "median_homeowners_insurance";
 
   const trendButton = document.querySelector(
 
@@ -6355,6 +6516,8 @@ function mapColorRange() {
 
 function render() {
 
+  scheduleUrlHashSync();
+
   updateTabAvailability();
 
   renderVariableMetadata();
@@ -6391,21 +6554,23 @@ function render() {
 
 
 
-  els.dashboardTitle.textContent = `${variableLabel(state.variable)} in ${area} (${state.year})`;
-
-  els.dashboardTitle.title = els.dashboardTitle.textContent;
-
-  els.dashboardMeta.innerHTML =
-
-    `<b>Variable:</b> ${variableLabel(state.variable)} &nbsp; | &nbsp; ` +
-
-    `<b>Year:</b> ${state.year} &nbsp; | &nbsp; ` +
-
-    `<b>Geography:</b> ${geographyLabel()} &nbsp; | &nbsp; ` +
-
-    `<b>Area:</b> ${area} &nbsp; | &nbsp; ` +
-
-    `<b>Rows:</b> ${data.length.toLocaleString()}`;
+  if (isLiveRiskMode()) {
+    els.dashboardTitle.textContent = `Live Risk & Critical Infrastructure in ${area}`;
+    els.dashboardTitle.title = els.dashboardTitle.textContent;
+    els.dashboardMeta.innerHTML =
+      `<b>Mode:</b> Live NWS Alerts &amp; Critical Infrastructure &nbsp; | &nbsp; ` +
+      `<b>Geography:</b> ${geographyLabel()} &nbsp; | &nbsp; ` +
+      `<b>Area:</b> ${area}`;
+  } else {
+    els.dashboardTitle.textContent = `${variableLabel(state.variable)} in ${area} (${state.year})`;
+    els.dashboardTitle.title = els.dashboardTitle.textContent;
+    els.dashboardMeta.innerHTML =
+      `<b>Variable:</b> ${variableLabel(state.variable)} &nbsp; | &nbsp; ` +
+      `<b>Year:</b> ${state.year} &nbsp; | &nbsp; ` +
+      `<b>Geography:</b> ${geographyLabel()} &nbsp; | &nbsp; ` +
+      `<b>Area:</b> ${area} &nbsp; | &nbsp; ` +
+      `<b>Rows:</b> ${data.length.toLocaleString()}`;
+  }
 
   els.dashboardMeta.title = els.dashboardMeta.textContent;
 
@@ -7351,7 +7516,7 @@ async function loadGeography({ preserveVariable = true } = {}) {
 
 
 
-    if (isGlobalVariable(state.variable) || !variables.includes(state.variable) || !state.variable || getVariableCategory(state.variable) !== state.dataMode) {
+    if (isGlobalVariable(state.variable) || !variables.includes(state.variable) || !state.variable || (state.dataMode !== "live_risk" && getVariableCategory(state.variable) !== state.dataMode)) {
 
       if (state.dataMode === "fema") {
 
@@ -7511,7 +7676,7 @@ async function loadGeography({ preserveVariable = true } = {}) {
 
 
 
-  if (preserveVariable && variables.includes(previousVariable) && (!isAnnualMode(state.dataMode) || getVariableCategory(previousVariable) === state.dataMode)) {
+  if (preserveVariable && variables.includes(previousVariable) && (state.dataMode === "live_risk" || !isAnnualMode(state.dataMode) || getVariableCategory(previousVariable) === state.dataMode)) {
 
     state.variable = previousVariable;
 
@@ -7661,6 +7826,8 @@ const riskCard = createRiskCard({
 
   getCachedCountyRows: () => cachedCountyRows,
 
+  getInfrastructureSummary: (opts) => infraLayer.getInfrastructureSummary(opts),
+
   getCountyLookup: async () => {
 
     await loadCountyLookup();
@@ -7725,17 +7892,23 @@ els.analysisYSelect.addEventListener("change", () => {
 
 async function init() {
 
+  isRestoringUrlState = true;
+
   try {
 
-    state.geography = "county";
+    const validGeos = ["county", "state", "tract", "global"];
 
-    state.dataMode = "census";
+    state.geography = validGeos.includes(initialHashState.geo) ? initialHashState.geo : "county";
 
-    state.variable = "total_population";
+    const hasValidMode = initialHashState.mode && els.dataModeSelect?.querySelector(`option[value="${CSS.escape(initialHashState.mode)}"]`);
+
+    state.dataMode = hasValidMode ? initialHashState.mode : "census";
+
+    state.variable = initialHashState.var || (state.dataMode === "fema" ? "fema_risk_score" : "total_population");
 
     if (els.dataModeSelect) {
 
-      els.dataModeSelect.value = "census";
+      els.dataModeSelect.value = state.dataMode;
 
     }
 
@@ -7743,15 +7916,97 @@ async function init() {
 
     syncGeographySelectLocking();
 
-    state.colorScale = "Viridis";
+    state.colorScale = initialHashState.pal || "Viridis";
 
-    state.scaleMode = "robust";
+    if (els.colorScaleSelect && [...els.colorScaleSelect.options].some((o) => o.value === state.colorScale || o.text === state.colorScale)) {
 
-    state.activeTab = "map";
+      els.colorScaleSelect.value = state.colorScale;
+
+    }
+
+    state.scaleMode = initialHashState.sc === "full" ? "full" : "robust";
+
+    if (els.scaleModeSelect) {
+
+      els.scaleModeSelect.value = state.scaleMode;
+
+    }
+
+    state.activeTab = ["map", "trend", "stats"].includes(initialHashState.tab) ? initialHashState.tab : "map";
 
 
 
-    await loadGeography({ preserveVariable: false });
+    await loadGeography({ preserveVariable: Boolean(initialHashState.var) });
+
+
+
+    let needsPostRestoreRender = false;
+
+    if (Array.isArray(initialHashState.st) && initialHashState.st.length && state.geography !== "global") {
+
+      const availableSet = new Set([...els.stateSelect.options].map((o) => o.value));
+
+      const matched = initialHashState.st.filter((s) => availableSet.has(s));
+
+      if (matched.length) {
+
+        state.selectedStates = matched;
+
+        setMultiSelectOptions(els.stateSelect, [...availableSet], state.selectedStates);
+
+        syncCountyOptions();
+
+        needsPostRestoreRender = true;
+
+      }
+
+    }
+
+    if (initialHashState.cnty && state.geography === "county") {
+
+      state.countyKey = initialHashState.cnty;
+
+      syncCountyOptions();
+
+      needsPostRestoreRender = true;
+
+    }
+
+    if (Number.isFinite(initialHashState.yr) && availableYears.includes(initialHashState.yr)) {
+
+      state.year = initialHashState.yr;
+
+      if (els.yearSlider) els.yearSlider.value = String(currentYearIndex());
+
+      if (els.yearDisplay) els.yearDisplay.textContent = String(state.year);
+
+      needsPostRestoreRender = true;
+
+    }
+
+    if (initialHashState.tab && ["map", "trend", "stats"].includes(initialHashState.tab)) {
+
+      state.activeTab = initialHashState.tab;
+
+      needsPostRestoreRender = true;
+
+    }
+
+
+
+    if (needsPostRestoreRender) {
+
+      render();
+
+    }
+
+
+
+    if (isLiveRiskMode()) {
+
+      await activateLiveRiskLayers({ restoreFromHash: true });
+
+    }
 
   } catch (error) {
 
@@ -7760,6 +8015,12 @@ async function init() {
       `<div class="error">${escapeHtml(error.message)}</div>`;
 
     console.error(error);
+
+  } finally {
+
+    isRestoringUrlState = false;
+
+    scheduleUrlHashSync();
 
   }
 
@@ -7977,11 +8238,96 @@ async function highlightTractCounty(countyGeoid) {
 
 
 
+async function activateLiveRiskLayers({ restoreFromHash = false } = {}) {
+  const alertsCb = document.getElementById("nwsAlertsCheckbox");
+  const roadsCb = document.getElementById("infraRoadsCheckbox");
+
+  if (restoreFromHash && initialHashState && (initialHashState.alerts || initialHashState.infra?.length || initialHashState.roads || initialHashState.rivers || initialHashState.nfhl)) {
+    if (initialHashState.alerts && alertsCb && !alertsCb.checked) {
+      alertsCb.checked = true;
+      alertsCb.dispatchEvent(new Event("change"));
+    }
+    if (Array.isArray(initialHashState.infra)) {
+      for (const key of initialHashState.infra) {
+        const cb = document.querySelector(`.infra-checkbox[data-infra-key="${key}"]`);
+        if (cb && !cb.checked) {
+          cb.checked = true;
+          cb.dispatchEvent(new Event("change"));
+        }
+      }
+    }
+    if (initialHashState.roads && roadsCb && !roadsCb.checked) {
+      roadsCb.checked = true;
+      roadsCb.dispatchEvent(new Event("change"));
+    }
+    const riversCb = document.getElementById("infraRiversCheckbox");
+    if (initialHashState.rivers && riversCb && !riversCb.checked) {
+      riversCb.checked = true;
+      riversCb.dispatchEvent(new Event("change"));
+    }
+    const nfhlCb = document.getElementById("infraNfhlCheckbox");
+    if (initialHashState.nfhl && nfhlCb && !nfhlCb.checked) {
+      nfhlCb.checked = true;
+      nfhlCb.dispatchEvent(new Event("change"));
+    }
+    return;
+  }
+
+  if (els.status) {
+    els.status.textContent = "Live Risk mode active. Toggle alerts, infrastructure, roads, or routing on the left.";
+  }
+}
+
+function clearLiveRiskLayers() {
+  const alertsCb = document.getElementById("nwsAlertsCheckbox");
+  const roadsCb = document.getElementById("infraRoadsCheckbox");
+  const clearRouteBtn = document.getElementById("infraRouteClearBtn");
+
+  if (alertsCb && alertsCb.checked) {
+    alertsCb.checked = false;
+    alertsCb.dispatchEvent(new Event("change"));
+  }
+  document.querySelectorAll('.infra-checkbox[data-infra-key]').forEach((cb) => {
+    if (cb.checked) {
+      cb.checked = false;
+      cb.dispatchEvent(new Event("change"));
+    }
+  });
+  if (roadsCb && roadsCb.checked) {
+    roadsCb.checked = false;
+    roadsCb.dispatchEvent(new Event("change"));
+  }
+  const riversCb = document.getElementById("infraRiversCheckbox");
+  if (riversCb && riversCb.checked) {
+    riversCb.checked = false;
+    riversCb.dispatchEvent(new Event("change"));
+  }
+  const nfhlCb = document.getElementById("infraNfhlCheckbox");
+  if (nfhlCb && nfhlCb.checked) {
+    nfhlCb.checked = false;
+    nfhlCb.dispatchEvent(new Event("change"));
+  }
+  if (typeof setInfraRoutePickMode === "function") {
+    setInfraRoutePickMode(false);
+  }
+  if (clearRouteBtn && !clearRouteBtn.classList.contains("hidden")) {
+    clearRouteBtn.click();
+  }
+}
+
 els.dataModeSelect.addEventListener("change", async () => {
 
   try {
 
     const selectedMode = els.dataModeSelect.value;
+
+    const prevMode = state.dataMode;
+
+    if (prevMode === "live_risk" && selectedMode !== "live_risk") {
+
+      clearLiveRiskLayers();
+
+    }
 
     if (EVENT_CONFIGS[selectedMode]) {
 
@@ -8029,9 +8375,55 @@ els.dataModeSelect.addEventListener("change", async () => {
 
 
 
-    // "census", "fema", or "agriculture"
+    if (selectedMode === "live_risk") {
 
-    const prevMode = state.dataMode;
+      state.dataMode = "live_risk";
+
+      els.dataModeSelect.value = "live_risk";
+
+      els.geographySelect.disabled = false;
+
+      syncGeographySelectLocking();
+
+      state.activeTab = "map";
+
+      if (mapCompare && mapCompare.isActive()) mapCompare.disable();
+
+      if (bivariateMap && bivariateMap.isActive()) bivariateMap.disable();
+
+      if (drawnAreaActive || isDrawModeActive()) {
+        lastDrawFinishTime = Date.now();
+        mapDraw?.deleteAll();
+        mapDraw?.changeMode("simple_select");
+        updateDrawSelection({ rerender: false });
+        updateDrawButtonUI(false);
+      }
+
+      if (!rows.length || !isAnnualMode(prevMode) || state.geography === "global") {
+
+        if (state.geography === "global") state.geography = "county";
+
+        state.variable = "fema_risk_score";
+
+        await loadGeography({ preserveVariable: true });
+
+      } else {
+
+        render();
+
+        _applyBandClassificationInternal();
+
+      }
+
+      await activateLiveRiskLayers({ restoreFromHash: false });
+
+      return;
+
+    }
+
+
+
+    // "census", "fema", or "agriculture"
 
     state.dataMode = selectedMode;
 
@@ -8207,15 +8599,37 @@ els.filters.addEventListener("submit", (event) => {
 
 
 
+function getGeoidCentroidCoords(geoid) {
+  try {
+    const targetId = String(geoid || "").trim();
+    const feat = geojson?.features?.find((f) => String(f.id) === targetId);
+    if (feat?.geometry) {
+      const c = centroid(feat);
+      const coords = c?.geometry?.coordinates;
+      if (Array.isArray(coords) && Number.isFinite(coords[0]) && Number.isFinite(coords[1])) {
+        return { lon: coords[0], lat: coords[1] };
+      }
+    }
+    const lookupMatch = countyLookup?.find((c) => String(c.geoid).padStart(5, "0") === targetId.slice(0, 5));
+    if (Array.isArray(lookupMatch?.bounds) && lookupMatch.bounds.length === 4) {
+      const [w, s, e, n] = lookupMatch.bounds;
+      return { lon: (w + e) / 2, lat: (s + n) / 2 };
+    }
+  } catch {
+    // Fallback gracefully
+  }
+  return {};
+}
+
 [els.topTable, els.bottomTable].forEach((table) => {
 
   table.addEventListener("click", (event) => {
 
     const tr = event.target.closest("tr[data-geoid]");
 
-    if (tr && tr.dataset.geoid) {
+    if (!isLiveRiskMode() && tr && tr.dataset.geoid) {
 
-      riskCard.open(tr.dataset.geoid, state.geography);
+      riskCard.open(tr.dataset.geoid, state.geography, getGeoidCentroidCoords(tr.dataset.geoid));
 
     }
 
@@ -8227,9 +8641,11 @@ els.filters.addEventListener("submit", (event) => {
 
 els.countyCardBtn?.addEventListener("click", () => {
 
+  if (isLiveRiskMode()) return;
+
   if (state.countyKey && state.countyKey !== "All counties") {
 
-    riskCard.open(state.countyKey, "county");
+    riskCard.open(state.countyKey, "county", getGeoidCentroidCoords(state.countyKey));
 
   }
 
@@ -8891,9 +9307,9 @@ function initTractMap() {
 
     style: isDarkMode() ? "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json" : "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
 
-    center: DEFAULT_MAP_CENTER,
+    center: pendingUrlCamera ? [pendingUrlCamera.lng, pendingUrlCamera.lat] : DEFAULT_MAP_CENTER,
 
-    zoom: 3.5,
+    zoom: pendingUrlCamera ? pendingUrlCamera.z : 3.5,
 
     clickTolerance: 10,
 
@@ -9000,6 +9416,13 @@ function initTractMap() {
     }
   });
 
+  tractMap.on("click", (event) => {
+    if (!infraRoutePickActive || Date.now() - lastInfraRoutePickTime < 600 || isDrawModeActive()) return;
+    if (event.lngLat) {
+      handleInfraRoutePick(event.lngLat.lng, event.lngLat.lat);
+    }
+  });
+
 
 
   tractMap.on("load", () => {
@@ -9017,6 +9440,14 @@ function initTractMap() {
 
 
     addTractBoundarySource(desiredTractBoundaryVintage());
+
+    infraLayer?.reapplyActiveLayers();
+    weatherAlertsLayer?.reapplyIfEnabled();
+    syncColorbarAlertsMode();
+
+    tractMap.on("moveend", () => {
+      scheduleUrlHashSync();
+    });
 
 
 
@@ -9104,7 +9535,7 @@ function initTractMap() {
 
     tractMap.on("mouseenter", "tract-fill", () => {
 
-      if (isDrawModeActive()) return;
+      if (isLiveRiskMode() || isDrawModeActive()) return;
 
       tractMap.getCanvas().style.cursor = "pointer";
 
@@ -9114,7 +9545,11 @@ function initTractMap() {
 
     tractMap.on("mouseleave", "tract-fill", () => {
 
-      if (isDrawModeActive()) {
+      if (infraRoutePickActive) {
+      setInfraRoutePickMode(false);
+      return;
+    }
+    if (isDrawModeActive()) {
 
         tractHoverPopup?.remove();
 
@@ -9132,7 +9567,7 @@ function initTractMap() {
 
     tractMap.on("mouseenter", "admin-fill", () => {
 
-      if (isDrawModeActive()) return;
+      if (isLiveRiskMode() || isDrawModeActive()) return;
 
       tractMap.getCanvas().style.cursor = "pointer";
 
@@ -9148,11 +9583,11 @@ function initTractMap() {
 
 
 
-    const openFeatureRiskCard = (feature, geog) => {
+    const openFeatureRiskCard = (feature, geog, lngLat = null) => {
 
       if (!feature) return;
 
-      if (isDrawModeActive() || Date.now() - lastDrawFinishTime < 600) return;
+      if (isLiveRiskMode() || infraRoutePickActive || Date.now() - lastInfraRoutePickTime < 600 || isDrawModeActive() || Date.now() - lastDrawFinishTime < 600 || Date.now() - (weatherAlertsLayer?.getLastAlertClickTime?.() || 0) < 400) return;
 
       const featureId = geog === "tract"
 
@@ -9166,11 +9601,23 @@ function initTractMap() {
 
       if (featureId) {
 
+        let coords = {};
+        if (lngLat && Number.isFinite(lngLat.lng) && Number.isFinite(lngLat.lat)) {
+          coords = { lon: lngLat.lng, lat: lngLat.lat };
+        } else {
+          try {
+            const c = centroid(feature);
+            if (Array.isArray(c?.geometry?.coordinates)) {
+              coords = { lon: c.geometry.coordinates[0], lat: c.geometry.coordinates[1] };
+            }
+          } catch {}
+        }
+
         lastRiskCardOpenTime = Date.now();
 
         tractHoverPopup?.remove();
 
-        riskCard.open(featureId, geog);
+        riskCard.open(featureId, geog, coords);
 
       }
 
@@ -9200,7 +9647,7 @@ function initTractMap() {
 
     tractMap.on("touchend", (event) => {
 
-      if (isDrawModeActive() || Date.now() - lastDrawFinishTime < 600) return;
+      if (Date.now() - lastInfraRoutePickTime < 600 || isDrawModeActive() || Date.now() - lastDrawFinishTime < 600) return;
 
       if (!touchStartPoint) return;
 
@@ -9211,6 +9658,17 @@ function initTractMap() {
       const dy = Math.abs(event.point.y - touchStartPoint.y);
 
       touchStartPoint = null;
+
+      if (infraRoutePickActive) {
+        if (elapsed < 500 && dx < 20 && dy < 20) {
+          const lngLat = event.lngLat || tractMap.unproject(event.point);
+          if (lngLat) {
+            event.originalEvent?.preventDefault?.();
+            handleInfraRoutePick(lngLat.lng, lngLat.lat);
+          }
+        }
+        return;
+      }
 
 
 
@@ -9226,7 +9684,7 @@ function initTractMap() {
 
           if (features?.length && features[0]) {
 
-            openFeatureRiskCard(features[0], state.geography);
+            openFeatureRiskCard(features[0], state.geography, event.lngLat || tractMap.unproject(event.point));
 
           }
 
@@ -9240,13 +9698,13 @@ function initTractMap() {
 
     tractMap.on("click", "admin-fill", (event) => {
 
-      if (isDrawModeActive() || Date.now() - lastDrawFinishTime < 600) return;
+      if (isLiveRiskMode() || infraRoutePickActive || Date.now() - lastInfraRoutePickTime < 600 || isDrawModeActive() || Date.now() - lastDrawFinishTime < 600 || Date.now() - (weatherAlertsLayer?.getLastAlertClickTime?.() || 0) < 400) return;
 
       if (Date.now() - lastRiskCardOpenTime < 450) return;
 
       const feature = event.features?.[0];
 
-      if (feature) openFeatureRiskCard(feature, state.geography);
+      if (feature) openFeatureRiskCard(feature, state.geography, event.lngLat);
 
     });
 
@@ -9254,13 +9712,13 @@ function initTractMap() {
 
     tractMap.on("click", "tract-fill", (event) => {
 
-      if (isDrawModeActive() || Date.now() - lastDrawFinishTime < 600) return;
+      if (isLiveRiskMode() || infraRoutePickActive || Date.now() - lastInfraRoutePickTime < 600 || isDrawModeActive() || Date.now() - lastDrawFinishTime < 600 || Date.now() - (weatherAlertsLayer?.getLastAlertClickTime?.() || 0) < 400) return;
 
       if (Date.now() - lastRiskCardOpenTime < 450) return;
 
       const feature = event.features?.[0];
 
-      if (feature) openFeatureRiskCard(feature, "tract");
+      if (feature) openFeatureRiskCard(feature, "tract", event.lngLat);
 
     });
 
@@ -9286,7 +9744,7 @@ function initTractMap() {
 
     tractMap.on("mousemove", "admin-fill", (event) => {
 
-      if (isDrawModeActive()) {
+      if (isLiveRiskMode() || isDrawModeActive()) {
 
         tractHoverPopup?.remove();
 
@@ -9390,7 +9848,7 @@ function initTractMap() {
 
     tractMap.on("mousemove", "tract-fill", (event) => {
 
-      if (isDrawModeActive()) {
+      if (isLiveRiskMode() || isDrawModeActive()) {
 
         tractHoverPopup?.remove();
 
@@ -9626,6 +10084,13 @@ function fitTractStateSelection() {
   const fitKey = state.selectedStates.join("|");
 
   if (fitKey === lastTractStateFitKey) return;
+
+  if (pendingUrlCamera) {
+    tractMap.jumpTo({ center: [pendingUrlCamera.lng, pendingUrlCamera.lat], zoom: pendingUrlCamera.z });
+    pendingUrlCamera = null;
+    lastTractStateFitKey = fitKey;
+    return;
+  }
 
 
 
@@ -9897,7 +10362,7 @@ function renderAdminMap(data) {
 
 
 
-  const fillExpression = getTractStepFillExpression(cmin, cmax);
+  const fillExpression = resolveAlertsAwareFill(getTractStepFillExpression(cmin, cmax));
 
   tractMap.setPaintProperty("admin-fill", "fill-color", fillExpression);
 
@@ -9924,7 +10389,10 @@ function renderAdminMap(data) {
 
   if (fitKey !== lastAdminFitKey) {
 
-    if (state.selectedStates.length || state.countyKey !== "All counties") {
+    if (pendingUrlCamera) {
+      tractMap.jumpTo({ center: [pendingUrlCamera.lng, pendingUrlCamera.lat], zoom: pendingUrlCamera.z });
+      pendingUrlCamera = null;
+    } else if (state.selectedStates.length || state.countyKey !== "All counties") {
 
       const visibleIds = new Set(data.map((row) => String(row.GEOID)));
 
@@ -10513,7 +10981,7 @@ function refreshTractMapValues() {
 
 
 
-  const fillExpression = getTractStepFillExpression(cmin, cmax);
+  const fillExpression = resolveAlertsAwareFill(getTractStepFillExpression(cmin, cmax));
 
   tractMap.setPaintProperty("tract-fill", "fill-color", fillExpression);
 
@@ -10766,6 +11234,20 @@ function applyBandClassificationToMap(immediate = false) {
 
 
 
+function resolveAlertsAwareFill(choroplethExpr) {
+  if (isLiveRiskMode() || (typeof weatherAlertsLayer !== "undefined" && weatherAlertsLayer.isEnabled())) {
+    return isDarkMode() ? "#1e293b" : "#e2e8f0";
+  }
+  return choroplethExpr;
+}
+
+function syncColorbarAlertsMode() {
+  const cb = document.getElementById("interactiveColorbar");
+  if (!cb) return;
+  const muted = isLiveRiskMode() || (typeof weatherAlertsLayer !== "undefined" && weatherAlertsLayer.isEnabled());
+  cb.classList.toggle("alerts-muted", muted);
+}
+
 function _applyBandClassificationInternal() {
 
   if (bivariateMap && bivariateMap.isActive()) {
@@ -10779,7 +11261,7 @@ function _applyBandClassificationInternal() {
 
 
 
-  const fillExpr = getTractStepFillExpression(cmin, cmax);
+  const fillExpr = resolveAlertsAwareFill(getTractStepFillExpression(cmin, cmax));
 
   if (tractMap?.getLayer("tract-fill")) {
 
@@ -11793,6 +12275,513 @@ window.addEventListener("orientationchange", handleViewportResize);
 
 
 
+// Critical Infrastructure Layer Overlay (HIFLD Hospitals, Fire Stations, Law Enforcement)
+const infraLayer = createInfrastructureLayer({
+  maplibregl,
+  getMap: () => tractMap,
+  isDarkMode,
+  escapeHtml,
+});
+
+const weatherAlertsLayer = createWeatherAlertsLayer({
+  maplibregl,
+  getMap: () => tractMap,
+  getCountiesGeoJson: () => (state.geography === "county" ? geojson : null),
+  isDarkMode,
+  escapeHtml,
+  isPickModeActive: () => infraRoutePickActive || isDrawModeActive(),
+});
+let infraRoutePickActive = false;
+let lastInfraRoutePickTime = 0;
+let handleInfraRoutePick = async () => {};
+let setInfraRoutePickMode = () => {};
+
+(function initInfrastructureUI() {
+  const control = document.getElementById("infraLayerControl");
+  const statusEl = document.getElementById("infraStatusText");
+  const checkboxes = document.querySelectorAll(".infra-checkbox[data-infra-key]");
+
+  if (!control || !checkboxes.length) return;
+
+  checkboxes.forEach((cb) => {
+    cb.addEventListener("change", async () => {
+      const key = cb.dataset.infraKey;
+      const enabled = cb.checked;
+      const label = infraLayer.LAYER_CONFIG[key]?.label || key;
+      cb.disabled = true;
+      if (statusEl) {
+        statusEl.textContent = enabled ? `Loading ${label}...` : `Removed ${label}.`;
+      }
+      try {
+        const res = await infraLayer.setLayerEnabled(key, enabled);
+        const countEl = document.getElementById(`infraCount-${key}`);
+        if (countEl && res.count) {
+          countEl.textContent = res.count.toLocaleString();
+        }
+        scheduleUrlHashSync();
+        if (statusEl) {
+          statusEl.textContent = enabled
+            ? `Showing ${res.count.toLocaleString()} ${label.toLowerCase()} (click points for details).`
+            : (infraLayer.getActiveCount() > 0
+              ? `${infraLayer.getActiveCount()} infrastructure layer(s) active.`
+              : "Overlay nationwide facilities on the map.");
+        }
+      } catch (err) {
+        console.error(`Failed to toggle infrastructure layer ${key}:`, err);
+        cb.checked = !enabled;
+        if (statusEl) {
+          statusEl.textContent = `Could not load ${label} dataset.`;
+        }
+      } finally {
+        cb.disabled = false;
+      }
+    });
+  });
+
+  const roadsCb = document.getElementById("infraRoadsCheckbox");
+  roadsCb?.addEventListener("change", () => {
+    infraLayer.setRoadsOverlayEnabled(roadsCb.checked);
+    scheduleUrlHashSync();
+    if (statusEl) {
+      statusEl.textContent = roadsCb.checked
+        ? "Road network overlay enabled over choropleth."
+        : "Road network overlay hidden.";
+    }
+  });
+
+  const nfhlCb = document.getElementById("infraNfhlCheckbox");
+  nfhlCb?.addEventListener("change", () => {
+    const enabled = nfhlCb.checked;
+    infraLayer.setFloodZonesEnabled(enabled);
+    scheduleUrlHashSync();
+    if (statusEl) {
+      const z = tractMap ? tractMap.getZoom() : 4;
+      statusEl.textContent = enabled
+        ? (z < 11 ? "FEMA NFHL active — zoom in to neighborhood level (z ≥ 11) to view floodplains." : "Showing official FEMA NFHL flood hazard zones.")
+        : "FEMA NFHL flood zones hidden.";
+    }
+  });
+
+  const riversCb = document.getElementById("infraRiversCheckbox");
+  const riversCountEl = document.getElementById("infraCount-rivers");
+  riversCb?.addEventListener("change", async () => {
+    const enabled = riversCb.checked;
+    riversCb.disabled = true;
+    if (statusEl) {
+      statusEl.textContent = enabled ? "Loading US rivers & waterways..." : "Rivers overlay hidden.";
+    }
+    try {
+      const res = await infraLayer.setRiversOverlayEnabled(enabled);
+      if (riversCountEl && res.count) {
+        riversCountEl.textContent = res.count.toLocaleString();
+      }
+      scheduleUrlHashSync();
+      if (statusEl && res.enabled) {
+        statusEl.textContent = `Showing ${res.count.toLocaleString()} major US rivers & local waterways.`;
+      }
+    } catch (err) {
+      console.error("Failed to toggle rivers overlay:", err);
+      riversCb.checked = !enabled;
+      if (statusEl) {
+        statusEl.textContent = "Could not load rivers dataset.";
+      }
+    } finally {
+      riversCb.disabled = false;
+    }
+  });
+
+  const alertsCb = document.getElementById("nwsAlertsCheckbox");
+  const alertsCountEl = document.getElementById("nwsAlertsCount");
+  const alertsRefreshBtn = document.getElementById("nwsAlertsRefreshBtn");
+  const alertsLegendEl = document.getElementById("nwsAlertsLegend");
+
+  const CATEGORY_COLORS = {
+    "Tornado / Extreme": "#ef4444",
+    "Fire Weather": "#dc2626",
+    "Tropical / Surge": "#f97316",
+    "Severe / Wind": "#f97316",
+    "Flood": "#0ea5e9",
+    "Extreme Heat": "#f59e0b",
+    "Winter / Freeze": "#a855f7",
+    "Severe Alert": "#f97316",
+    "Advisory": "#eab308",
+  };
+
+  function renderAlertsSummary(summary, isOn) {
+    if (alertsRefreshBtn) alertsRefreshBtn.classList.toggle("hidden", !isOn);
+    if (!isOn || !summary) {
+      if (alertsLegendEl) {
+        alertsLegendEl.innerHTML = "";
+        alertsLegendEl.classList.add("hidden");
+      }
+      return;
+    }
+    if (alertsCountEl) {
+      alertsCountEl.textContent = summary.alertCount ? String(summary.alertCount) : "0";
+    }
+    if (alertsLegendEl) {
+      const cats = summary.categories?.slice(0, 6) || [];
+      if (cats.length) {
+        alertsLegendEl.innerHTML = cats
+          .map(([cat, cnt]) => `<span class="nws-legend-chip"><span class="infra-dot" style="background:${CATEGORY_COLORS[cat] || "#eab308"};"></span>${escapeHtml(cat)} (${cnt})</span>`)
+          .join("");
+        alertsLegendEl.classList.remove("hidden");
+      } else {
+        alertsLegendEl.innerHTML = '<span class="nws-legend-chip">No active land alerts</span>';
+        alertsLegendEl.classList.remove("hidden");
+      }
+    }
+  }
+
+  async function toggleNwsAlerts(enabled, forceRefresh = false) {
+    if (alertsCb) alertsCb.disabled = true;
+    if (alertsRefreshBtn) alertsRefreshBtn.disabled = true;
+    if (statusEl) {
+      statusEl.textContent = enabled ? "Fetching live NWS weather alerts..." : "NWS weather alerts hidden.";
+    }
+    try {
+      const res = await weatherAlertsLayer.setEnabled(enabled, { forceRefresh });
+      renderAlertsSummary(res.summary, res.enabled);
+      syncColorbarAlertsMode();
+      _applyBandClassificationInternal();
+      scheduleUrlHashSync();
+      if (statusEl && res.enabled) {
+        const cnt = res.summary?.alertCount || 0;
+        statusEl.textContent = `Showing ${cnt} active NWS alert${cnt === 1 ? "" : "s"} (click any alert for details).`;
+      }
+    } catch (err) {
+      console.error("NWS weather alerts error:", err);
+      if (alertsCb) alertsCb.checked = !enabled;
+      renderAlertsSummary(null, false);
+      if (statusEl) {
+        statusEl.textContent = "Could not fetch live NWS alerts.";
+      }
+    } finally {
+      if (alertsCb) alertsCb.disabled = false;
+      if (alertsRefreshBtn) alertsRefreshBtn.disabled = false;
+    }
+  }
+
+  alertsCb?.addEventListener("change", () => toggleNwsAlerts(alertsCb.checked, false));
+  alertsRefreshBtn?.addEventListener("click", () => {
+    if (alertsCb?.checked) toggleNwsAlerts(true, true);
+  });
+
+  const pickBtn = document.getElementById("infraRoutePickBtn");
+  const clearBtn = document.getElementById("infraRouteClearBtn");
+  const typeSelect = document.getElementById("infraRouteType");
+  const countSelect = document.getElementById("infraRouteCount");
+  const resultsEl = document.getElementById("infraRouteResults");
+  const addressBox = document.getElementById("infraAddressBox");
+  const addressInput = document.getElementById("infraAddressInput");
+  const addressSearchBtn = document.getElementById("infraAddressSearchBtn");
+  const addressSuggestionsEl = document.getElementById("infraAddressSuggestions");
+
+  let suggestTimer = null;
+  let suggestAbort = null;
+  let activeSuggestIdx = -1;
+  let currentSuggestions = [];
+
+  function hideAddressSuggestions() {
+    activeSuggestIdx = -1;
+    currentSuggestions = [];
+    if (addressSuggestionsEl) {
+      addressSuggestionsEl.innerHTML = "";
+      addressSuggestionsEl.classList.add("hidden");
+    }
+  }
+
+  function formatPhotonLabel(props) {
+    const street = [props.housenumber, props.street].filter(Boolean).join(" ");
+    const primary = props.name && props.name !== street ? props.name : street;
+    const locality = [props.city || props.town || props.village || props.county, props.state, props.postcode]
+      .filter(Boolean)
+      .join(", ");
+    return {
+      title: primary || locality || "Selected location",
+      sub: primary && locality ? locality : (props.country || ""),
+      full: [primary, locality].filter(Boolean).join(", "),
+    };
+  }
+
+  async function selectSuggestedAddress(item) {
+    if (!item) return;
+    if (addressInput) addressInput.value = item.full || item.title;
+    hideAddressSuggestions();
+    if (sidebar?.classList.contains("mobile-open")) {
+      toggleMobileSidebar();
+    }
+    await handleInfraRoutePick(item.lon, item.lat);
+  }
+
+  function renderAddressSuggestions(items) {
+    if (!addressSuggestionsEl) return;
+    currentSuggestions = items;
+    activeSuggestIdx = -1;
+    if (!items.length) {
+      hideAddressSuggestions();
+      return;
+    }
+    addressSuggestionsEl.innerHTML = "";
+    items.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "infra-suggest-item";
+      btn.setAttribute("role", "option");
+      btn.dataset.idx = String(idx);
+      btn.innerHTML = `
+        <span class="infra-suggest-title">${escapeHtml(item.title)}</span>
+        ${item.sub ? `<span class="infra-suggest-sub">${escapeHtml(item.sub)}</span>` : ""}
+      `;
+      btn.addEventListener("mousedown", (ev) => {
+        ev.preventDefault(); // Keep focus from blurring before click fires
+        selectSuggestedAddress(item);
+      });
+      addressSuggestionsEl.appendChild(btn);
+    });
+    addressSuggestionsEl.classList.remove("hidden");
+  }
+
+  async function fetchAddressSuggestions(query) {
+    if (suggestAbort) suggestAbort.abort();
+    suggestAbort = new AbortController();
+    const timer = setTimeout(() => suggestAbort?.abort(), 4500);
+    try {
+      // Photon (OSM) fast type-ahead geocoder biased to US bounding box
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5&lang=en&bbox=-179.15,18.91,-66.93,71.39`;
+      const res = await fetch(url, { signal: suggestAbort.signal });
+      if (!res.ok) return;
+      const data = await res.json();
+      const features = Array.isArray(data?.features) ? data.features : [];
+      const items = features
+        .filter((f) => Array.isArray(f?.geometry?.coordinates))
+        .map((f) => {
+          const [lon, lat] = f.geometry.coordinates;
+          const labels = formatPhotonLabel(f.properties || {});
+          return { lon, lat, ...labels };
+        })
+        .filter((item) => Number.isFinite(item.lon) && Number.isFinite(item.lat));
+      renderAddressSuggestions(items);
+    } catch (err) {
+      if (err?.name !== "AbortError") {
+        hideAddressSuggestions();
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  addressInput?.addEventListener("input", () => {
+    const q = addressInput.value.trim();
+    if (suggestTimer) clearTimeout(suggestTimer);
+    if (q.length < 3) {
+      hideAddressSuggestions();
+      return;
+    }
+    suggestTimer = setTimeout(() => fetchAddressSuggestions(q), 280);
+  });
+
+  addressInput?.addEventListener("blur", () => {
+    setTimeout(hideAddressSuggestions, 160);
+  });
+
+  setInfraRoutePickMode = (active) => {
+    infraRoutePickActive = Boolean(active);
+    if (pickBtn) {
+      pickBtn.classList.toggle("is-picking", infraRoutePickActive);
+      pickBtn.textContent = infraRoutePickActive ? "📍 Click Map Point... (Esc)" : "📍 Route from Map Point";
+    }
+    if (addressBox) {
+      addressBox.classList.toggle("hidden", !infraRoutePickActive);
+    }
+    if (!infraRoutePickActive) {
+      hideAddressSuggestions();
+    }
+    if (tractMap) {
+      tractMap.getCanvas().style.cursor = infraRoutePickActive ? "crosshair" : "";
+    }
+  };
+
+  async function geocodeAddressAndRoute() {
+    const query = (addressInput?.value || "").trim();
+    if (!query) {
+      addressInput?.focus();
+      return;
+    }
+    if (addressSearchBtn) {
+      addressSearchBtn.disabled = true;
+      addressSearchBtn.textContent = "...";
+    }
+    if (statusEl) {
+      statusEl.textContent = `Searching "${query}"...`;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6500);
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=us&limit=1&q=${encodeURIComponent(query)}`;
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) throw new Error(`Geocoder HTTP ${res.status}`);
+      const hits = await res.json();
+      if (!Array.isArray(hits) || !hits.length) {
+        if (statusEl) {
+          statusEl.textContent = "Address not found. Try adding city, state, or ZIP.";
+        }
+        return;
+      }
+      const lon = Number(hits[0].lon);
+      const lat = Number(hits[0].lat);
+      if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
+        throw new Error("Invalid coordinates from geocoder");
+      }
+      if (sidebar?.classList.contains("mobile-open")) {
+        toggleMobileSidebar();
+      }
+      await handleInfraRoutePick(lon, lat);
+    } catch (err) {
+      console.error("Address geocoding error:", err);
+      if (statusEl) {
+        statusEl.textContent = "Address lookup failed. You can still click/tap the map.";
+      }
+    } finally {
+      clearTimeout(timer);
+      if (addressSearchBtn) {
+        addressSearchBtn.disabled = false;
+        addressSearchBtn.textContent = "Search";
+      }
+    }
+  }
+
+  addressSearchBtn?.addEventListener("click", geocodeAddressAndRoute);
+  addressInput?.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && currentSuggestions.length) {
+      e.preventDefault();
+      activeSuggestIdx = (activeSuggestIdx + 1) % currentSuggestions.length;
+      addressSuggestionsEl?.querySelectorAll(".infra-suggest-item").forEach((el, i) => {
+        el.classList.toggle("is-active", i === activeSuggestIdx);
+      });
+      return;
+    }
+    if (e.key === "ArrowUp" && currentSuggestions.length) {
+      e.preventDefault();
+      activeSuggestIdx = (activeSuggestIdx - 1 + currentSuggestions.length) % currentSuggestions.length;
+      addressSuggestionsEl?.querySelectorAll(".infra-suggest-item").forEach((el, i) => {
+        el.classList.toggle("is-active", i === activeSuggestIdx);
+      });
+      return;
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (activeSuggestIdx >= 0 && currentSuggestions[activeSuggestIdx]) {
+        selectSuggestedAddress(currentSuggestions[activeSuggestIdx]);
+      } else {
+        hideAddressSuggestions();
+        geocodeAddressAndRoute();
+      }
+    }
+  });
+
+  pickBtn?.addEventListener("click", () => {
+    const next = !infraRoutePickActive;
+    if (next && state.activeTab !== "map") {
+      const mapTab = els.dashboardTabs?.querySelector('.dashboard-tab[data-tab="map"]');
+      mapTab?.click();
+    }
+    setInfraRoutePickMode(next);
+    if (statusEl) {
+      statusEl.textContent = next
+        ? (window.innerWidth <= 900
+          ? "Search an address below, or close Filters to tap the map."
+          : "Click anywhere on the map or search an address below.")
+        : "Overlay nationwide facilities on the map.";
+    }
+  });
+
+  clearBtn?.addEventListener("click", () => {
+    infraLayer.clearRoutes();
+    setInfraRoutePickMode(false);
+    if (resultsEl) {
+      resultsEl.innerHTML = "";
+      resultsEl.classList.add("hidden");
+    }
+    clearBtn.classList.add("hidden");
+    if (statusEl) {
+      statusEl.textContent = "Cleared nearest-facility routes.";
+    }
+  });
+
+  handleInfraRoutePick = async (lon, lat) => {
+    lastInfraRoutePickTime = Date.now();
+    setInfraRoutePickMode(false);
+    const chosenType = typeSelect?.value || "all";
+    const count = Number(countSelect?.value) || 3;
+    let types;
+    if (chosenType === "all") {
+      const checked = infraLayer.getActiveKeys();
+      types = checked.length ? checked : ["hospitals", "fire_stations"];
+    } else {
+      types = [chosenType];
+    }
+
+    if (statusEl) {
+      statusEl.textContent = `Routing to ${count} nearest facilities...`;
+    }
+    if (resultsEl) {
+      resultsEl.classList.remove("hidden");
+      resultsEl.innerHTML = '<div class="infra-route-loading">Calculating road routes...</div>';
+    }
+
+    try {
+      const res = await infraLayer.routeToNearest(lon, lat, {
+        types,
+        count,
+        useRoadRouting: true,
+      });
+      clearBtn?.classList.remove("hidden");
+
+      if (!res.routes.length) {
+        if (resultsEl) resultsEl.innerHTML = '<div class="infra-route-loading">No facilities found.</div>';
+        return;
+      }
+
+      if (resultsEl) {
+        resultsEl.innerHTML = "";
+        res.routes.forEach((r) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "infra-route-item";
+          const timeText = r.durationMin != null ? `${Math.max(1, Math.round(r.durationMin))} min` : "Direct";
+          const distText = `${r.distanceMiles.toFixed(1)} mi`;
+          item.innerHTML = `
+            <span class="infra-route-rank" style="background:${r.color};">#${r.rank}</span>
+            <span class="infra-route-info">
+              <strong class="infra-route-name">${escapeHtml(r.name)}</strong>
+              <span class="infra-route-sub">${r.icon} ${escapeHtml(r.label)}${r.city ? ` • ${escapeHtml(r.city)}` : ""}</span>
+            </span>
+            <span class="infra-route-metrics">
+              <strong>${timeText}</strong>
+              <span>${distText}</span>
+            </span>
+          `;
+          item.addEventListener("click", () => infraLayer.focusRouteTarget(r));
+          resultsEl.appendChild(item);
+        });
+      }
+
+      const roadCount = res.routes.filter((r) => r.isRoadRoute).length;
+      if (statusEl) {
+        statusEl.textContent = roadCount > 0
+          ? `Showing ${res.routes.length} nearest routes (OSRM road network).`
+          : `Showing ${res.routes.length} nearest paths (direct distance fallback).`;
+      }
+    } catch (err) {
+      console.error("Failed to route to nearest facilities:", err);
+      if (statusEl) statusEl.textContent = "Could not compute nearest routes.";
+    }
+  };
+})();
+
 initializeTheme();
 
 init();
@@ -11839,9 +12828,243 @@ if (mobileOverlay) {
 
 }
 
+// Global Keyboard Shortcuts & Cheat Sheet (?)
+function toggleShortcutsModal(forceClose = false) {
+  let backdrop = document.getElementById("shortcutsModalBackdrop");
+  if (!backdrop) {
+    if (forceClose) return;
+    backdrop = document.createElement("div");
+    backdrop.id = "shortcutsModalBackdrop";
+    backdrop.className = "shortcuts-modal-backdrop hidden";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Keyboard Shortcuts");
+    backdrop.innerHTML = `
+      <div class="shortcuts-modal">
+        <div class="shortcuts-modal-header">
+          <h3>Keyboard Shortcuts</h3>
+          <button type="button" id="shortcutsCloseBtn" class="shortcuts-close-btn" aria-label="Close shortcuts">&times;</button>
+        </div>
+        <div class="shortcuts-grid">
+          <div class="shortcut-row"><kbd>Space</kbd><span>Play / Pause year animation</span></div>
+          <div class="shortcut-row"><kbd>&larr;</kbd> <kbd>&rarr;</kbd><span>Step year backward / forward</span></div>
+          <div class="shortcut-row"><kbd>/</kbd><span>Focus county search</span></div>
+          <div class="shortcut-row"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd><span>Switch Map / Time Series / Stats</span></div>
+          <div class="shortcut-row"><kbd>S</kbd><span>Toggle Split Map</span></div>
+          <div class="shortcut-row"><kbd>B</kbd><span>Toggle Bivariate Mode</span></div>
+          <div class="shortcut-row"><kbd>D</kbd><span>Toggle Draw Polygon Tool</span></div>
+          <div class="shortcut-row"><kbd>E</kbd><span>Open Export Map</span></div>
+          <div class="shortcut-row"><kbd>I</kbd><span>Toggle Infrastructure menu</span></div>
+          <div class="shortcut-row"><kbd>W</kbd><span>Toggle Live NWS Weather Alerts</span></div>
+          <div class="shortcut-row"><kbd>T</kbd><span>Toggle Dark / Light mode</span></div>
+          <div class="shortcut-row"><kbd>L</kbd><span>Copy shareable view link</span></div>
+          <div class="shortcut-row"><kbd>Esc</kbd><span>Exit active mode or close modal</span></div>
+          <div class="shortcut-row"><kbd>?</kbd><span>Show / hide this shortcut guide</span></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    backdrop.addEventListener("click", (ev) => {
+      if (ev.target === backdrop) toggleShortcutsModal(true);
+    });
+    backdrop.querySelector("#shortcutsCloseBtn")?.addEventListener("click", () => {
+      toggleShortcutsModal(true);
+    });
+  }
 
+  if (forceClose) {
+    backdrop.classList.add("hidden");
+  } else {
+    backdrop.classList.toggle("hidden");
+  }
+}
 
+document.addEventListener("keydown", (e) => {
+  const target = e.target;
+  const tag = target?.tagName?.toUpperCase() || "";
+  const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable;
 
+  const isModalOpen = (id) => {
+    const el = document.getElementById(id);
+    return Boolean(el && !el.classList.contains("hidden") && !el.hasAttribute("hidden"));
+  };
+  const riskCardOpen = isModalOpen("riskCardBackdrop");
+  const exportModalOpen = isModalOpen("exportModalBackdrop");
+  const shortcutsOpen = isModalOpen("shortcutsModalBackdrop");
 
+  if (e.key === "Escape") {
+    if (shortcutsOpen) {
+      e.preventDefault();
+      toggleShortcutsModal(true);
+      return;
+    }
+    if (riskCardOpen || exportModalOpen) {
+      return; // Let respective modal Escape handlers close them
+    }
+    if (isTyping) {
+      target.blur();
+      return;
+    }
+    if (sidebar?.classList.contains("mobile-open")) {
+      toggleMobileSidebar();
+      return;
+    }
+    if (isDrawModeActive()) {
+      lastDrawFinishTime = Date.now();
+      mapDraw?.changeMode("simple_select");
+      updateDrawSelection();
+      updateDrawButtonUI(drawnAreaActive);
+      return;
+    }
+    if (mapCompare && mapCompare.isActive()) {
+      mapCompare.disable();
+      return;
+    }
+    if (bivariateMap && bivariateMap.isActive()) {
+      bivariateMap.disable();
+      return;
+    }
+    return;
+  }
 
+  if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
 
+  if (e.key === "?") {
+    e.preventDefault();
+    toggleShortcutsModal();
+    return;
+  }
+
+  if (riskCardOpen || exportModalOpen || shortcutsOpen) return;
+
+  if (e.key === "/") {
+    e.preventDefault();
+    if (sidebar && !sidebar.classList.contains("mobile-open") && window.innerWidth <= 900) {
+      toggleMobileSidebar();
+    }
+    els.countySearch?.focus();
+    els.countySearch?.select?.();
+    return;
+  }
+
+  if (e.code === "Space") {
+    if (tag === "BUTTON" || target?.closest?.("button")) return;
+    if (state.activeTab === "map" && els.yearPlayButton && !els.yearPlayButton.disabled) {
+      e.preventDefault();
+      toggleYearAnimation();
+    }
+    return;
+  }
+
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    if (state.activeTab === "map" && els.yearSlider && !els.yearSlider.disabled && availableYears.length > 1) {
+      e.preventDefault();
+      stopYearAnimation();
+      const delta = e.key === "ArrowRight" ? 1 : -1;
+      const nextIdx = Math.max(0, Math.min(availableYears.length - 1, currentYearIndex() + delta));
+      if (nextIdx !== currentYearIndex()) {
+        els.yearSlider.value = String(nextIdx);
+        updateYearFromSlider();
+      }
+    }
+    return;
+  }
+
+  const keyLower = e.key.toLowerCase();
+
+  if (keyLower === "1" || keyLower === "2" || keyLower === "3") {
+    const tabMap = { "1": "map", "2": "trend", "3": "stats" };
+    const tabName = tabMap[keyLower];
+    const tabBtn = els.dashboardTabs?.querySelector(`.dashboard-tab[data-tab="${tabName}"]`);
+    if (tabBtn && !tabBtn.disabled) {
+      e.preventDefault();
+      tabBtn.click();
+    }
+    return;
+  }
+
+  if (keyLower === "s") {
+    const btn = document.getElementById("toggleCompareBtn");
+    if (btn && !btn.disabled) {
+      e.preventDefault();
+      btn.click();
+    }
+    return;
+  }
+
+  if (keyLower === "b") {
+    const btn = document.getElementById("toggleBivariateBtn");
+    if (btn && !btn.disabled) {
+      e.preventDefault();
+      btn.click();
+    }
+    return;
+  }
+
+  if (keyLower === "d") {
+    if (els.drawPolygonBtn && !els.drawPolygonBtn.disabled) {
+      e.preventDefault();
+      els.drawPolygonBtn.click();
+    }
+    return;
+  }
+
+  if (keyLower === "e") {
+    const btn = document.getElementById("exportMapBtn");
+    if (btn && !btn.disabled) {
+      e.preventDefault();
+      btn.click();
+    }
+    return;
+  }
+
+  if (keyLower === "i") {
+    e.preventDefault();
+    if (!isLiveRiskMode() && els.dataModeSelect) {
+      els.dataModeSelect.value = "live_risk";
+      els.dataModeSelect.dispatchEvent(new Event("change"));
+    }
+    const sec = document.getElementById("infraLayerControl");
+    if (sidebar && !sidebar.classList.contains("mobile-open") && window.innerWidth <= 900) {
+      toggleMobileSidebar();
+    }
+    setTimeout(() => {
+      sec?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      sec?.querySelector(".infra-checkbox")?.focus();
+    }, 50);
+    return;
+  }
+
+  if (keyLower === "w") {
+    if (!isLiveRiskMode() && els.dataModeSelect) {
+      e.preventDefault();
+      els.dataModeSelect.value = "live_risk";
+      els.dataModeSelect.dispatchEvent(new Event("change"));
+      return;
+    }
+    const alertsCbEl = document.getElementById("nwsAlertsCheckbox");
+    if (alertsCbEl && !alertsCbEl.disabled) {
+      e.preventDefault();
+      alertsCbEl.checked = !alertsCbEl.checked;
+      alertsCbEl.dispatchEvent(new Event("change"));
+    }
+    return;
+  }
+
+  if (keyLower === "t") {
+    if (els.themeToggle) {
+      e.preventDefault();
+      els.themeToggle.click();
+    }
+    return;
+  }
+
+  if (keyLower === "l") {
+    e.preventDefault();
+    const nextHash = buildUrlHashString();
+    if (nextHash) history.replaceState(null, "", nextHash);
+    navigator.clipboard?.writeText(window.location.href).then(() => {
+      if (els.status) els.status.textContent = "Shareable view link copied to clipboard!";
+    }).catch(() => {});
+  }
+});
