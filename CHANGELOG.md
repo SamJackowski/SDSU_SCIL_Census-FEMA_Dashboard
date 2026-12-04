@@ -17,13 +17,13 @@
 - Added Census Tract level data for Census and FEMA data for 2020-2024
 - Plans to add features for more states selected at once and expanding to 2010-2019
 
-## Version 1.1.2 (9/4/2026)
+## Version 1.1.2 (9/4/2026) 
 - Heavily improved the Census Tract and County lag issue by switching libraries to MapLibre
 - Added city names that adapt to zoom level
 - Added improved filters for county and states
 - Mobile Version was harmed due to the mapping library switch and is currently being fixed in the next update
 
-## Version 1.1.3 (9/12/2026)
+## Version 1.1.3 (9/12/2026) [Event Selector Update]
 - Fixed issue where statistics and time series tabs did not display census tract data properly
 - Fixed issue where certain states could not be hovered over on the map display
 - Added event selector mode to show specific events starting with just Hurricane Harvey and more to be added in the future
@@ -45,7 +45,7 @@
 - Added El Nino data from FEMA and NOAA
 - Added Live earthquake feed to show counties with daily, weekly, and monthly statistics
 
-## Version 1.1.4 (10/28/2026) 
+## Version 1.1.4 (10/28/2026) [Global Update]
 - Added global map mode to show country data
 - Datasets added include UN, FAO, and more
 - Added insurance popup upon clicking a geographic area
@@ -69,7 +69,7 @@
 - Added new map split and bivariate choropleth modes for variable comparison 
 - Improved draw mode and header text
 
-## Version 1.1.5 (12/4/2026)
+## Version 1.1.5 (12/4/2026) [Infrastructure Update]
 - Added new infrastructure tab to view hospitals, fire stations, roads, shelters, etc.
 - Various bug fixes to improve mobile
 - Fixed bugs with data card layout
