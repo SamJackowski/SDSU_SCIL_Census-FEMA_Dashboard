@@ -68,3 +68,8 @@
 ## Version 1.1.4.4 (11/19/2026)
 - Added new map split and bivariate choropleth modes for variable comparison 
 - Improved draw mode and header text
+
+## Version 1.1.5 (12/4/2026)
+- Added new infrastructure tab to view hospitals, fire stations, roads, shelters, etc.
+- Various bug fixes to improve mobile
+- Fixed bugs with data card layout
