@@ -17,6 +17,9 @@ import { createBivariateMap } from "./bivariate-map.js";
 import { initMapExporter } from "./map-exporter.js";
 import { createInfrastructureLayer } from "./infrastructure-layer.js";
 import { createWeatherAlertsLayer } from "./weather-alerts.js";
+import { createLiveHazardsLayer } from "./live-hazards.js";
+import { createMethodologyModal } from "./methodology-modal.js";
+import { iconSvg } from "./icons.js";
 
 
 
@@ -252,9 +255,429 @@ const EVENT_CONFIGS = {
 
   },
 
-  
+  ca_camp_2018: {
+
+    name: "Camp Fire (2018)",
+
+    year: 2018,
+
+    states: ["California"],
+
+    boundaryVintage: "2010",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_camp_2018_",
+
+    dataUrl: "data/events/ca_camp_2018_by_tract.csv",
+
+    hasNonRenewals: false,
+
+    focusCounties: ["06007"],
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
+
+  ca_woolsey_2018: {
+
+    name: "Woolsey Fire (2018)",
+
+    year: 2018,
+
+    states: ["California"],
+
+    boundaryVintage: "2010",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_woolsey_2018_",
+
+    dataUrl: "data/events/ca_woolsey_2018_by_tract.csv",
+
+    hasNonRenewals: false,
+
+    focusCounties: ["06037", "06111"],
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
+
+  ca_carr_2018: {
+
+    name: "Carr Fire (2018)",
+
+    year: 2018,
+
+    states: ["California"],
+
+    boundaryVintage: "2010",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_carr_2018_",
+
+    dataUrl: "data/events/ca_carr_2018_by_tract.csv",
+
+    hasNonRenewals: false,
+
+    focusCounties: ["06089", "06105"],
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
+
+  ca_mendocino_2018: {
+
+    name: "Mendocino Complex (2018)",
+
+    year: 2018,
+
+    states: ["California"],
+
+    boundaryVintage: "2010",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_mendocino_2018_",
+
+    dataUrl: "data/events/ca_mendocino_2018_by_tract.csv",
+
+    hasNonRenewals: false,
+
+    focusCounties: ["06033", "06045", "06011", "06021"],
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
+
+  ca_czu_2020: {
+
+    name: "CZU Lightning Complex (2020)",
+
+    year: 2020,
+
+    states: ["California"],
+
+    boundaryVintage: "2020",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_czu_2020_",
+
+    dataUrl: "data/events/ca_czu_2020_by_tract.csv",
+
+    hasNonRenewals: true,
+
+    focusCounties: ["06087", "06081"],
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
+
+  ca_lnu_glass_2020: {
+
+    name: "LNU & Glass Fires (2020)",
+
+    year: 2020,
+
+    states: ["California"],
+
+    boundaryVintage: "2020",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_lnu_2020_",
+
+    dataUrl: "data/events/ca_lnu_glass_2020_by_tract.csv",
+
+    hasNonRenewals: true,
+
+    focusCounties: ["06055", "06097", "06095", "06113", "06033"],
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
+
+  ca_north_complex_2020: {
+
+    name: "North Complex Fire (2020)",
+
+    year: 2020,
+
+    states: ["California"],
+
+    boundaryVintage: "2020",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_north_2020_",
+
+    dataUrl: "data/events/ca_north_complex_2020_by_tract.csv",
+
+    hasNonRenewals: true,
+
+    focusCounties: ["06007", "06063", "06115"],
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
+
+  ca_creek_2020: {
+
+    name: "Creek Fire (2020)",
+
+    year: 2020,
+
+    states: ["California"],
+
+    boundaryVintage: "2020",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_creek_2020_",
+
+    dataUrl: "data/events/ca_creek_2020_by_tract.csv",
+
+    hasNonRenewals: true,
+
+    focusCounties: ["06019", "06039"],
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
+
+  ca_caldor_2021: {
+
+    name: "Caldor Fire (2021)",
+
+    year: 2021,
+
+    states: ["California"],
+
+    boundaryVintage: "2020",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_caldor_2021_",
+
+    dataUrl: "data/events/ca_caldor_2021_by_tract.csv",
+
+    hasNonRenewals: true,
+
+    focusCounties: ["06017", "06005", "06003"],
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
+
+  ca_dixie_2021: {
+
+    name: "Dixie Fire (2021)",
+
+    year: 2021,
+
+    states: ["California"],
+
+    boundaryVintage: "2020",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_dixie_2021_",
+
+    dataUrl: "data/events/ca_dixie_2021_by_tract.csv",
+
+    hasNonRenewals: true,
+
+    focusCounties: ["06063", "06035", "06007", "06103", "06089"],
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
+
+  ca_palisades_2025: {
+
+    name: "Palisades Fire (2025)",
+
+    year: 2025,
+
+    states: ["California"],
+
+    boundaryVintage: "2020",
+
+    geography: "tract",
+
+    kind: "ca_wildfire_fema",
+
+    prefix: "ca_wf_palisades_2025_",
+
+    dataUrl: "data/events/ca_palisades_2025_by_tract.csv",
+
+    focusBounds: [-118.92, 33.96, -118.39, 34.18],
+
+    noDataLabel: "No FEMA IA claim data",
+
+    loadingLabel: "OpenFEMA IA claims",
+
+  },
+
+  ca_eaton_2025: {
+
+    name: "Eaton Fire (2025)",
+
+    year: 2025,
+
+    states: ["California"],
+
+    boundaryVintage: "2020",
+
+    geography: "tract",
+
+    kind: "ca_wildfire_fema",
+
+    prefix: "ca_wf_eaton_2025_",
+
+    dataUrl: "data/events/ca_eaton_2025_by_tract.csv",
+
+    focusBounds: [-118.30, 34.04, -117.95, 34.25],
+
+    noDataLabel: "No FEMA IA claim data",
+
+    loadingLabel: "OpenFEMA IA claims",
+
+  },
+
+  ca_wildfires_2018_2023: {
+
+    name: "2018-2023 CA Wildfires Cumulative (CDI)",
+
+    year: 2023,
+
+    states: ["California"],
+
+    boundaryVintage: "2020",
+
+    geography: "tract",
+
+    kind: "ca_wildfire",
+
+    prefix: "ca_wf_cum_",
+
+    dataUrl: "data/events/ca_wildfires_2018_2023_by_tract.csv",
+
+    hasNonRenewals: true,
+
+    defaultVar: "total_fire_smoke_losses",
+
+    noDataLabel: "No wildfire claim data",
+
+    loadingLabel: "CDI wildfire claims",
+
+  },
 
 };
+
+const CA_WILDFIRE_CDI_SUFFIXES = [
+
+  "cat_fire_losses",
+
+  "cat_fire_claims",
+
+  "cat_smoke_losses",
+
+  "cat_smoke_claims",
+
+  "total_fire_smoke_losses",
+
+  "total_fire_smoke_claims",
+
+  "claims_per_1000_residents",
+
+  "loss_per_capita",
+
+  "avg_loss_per_claim",
+
+  "loss_ratio_pct",
+
+  "earned_premium",
+
+  "earned_exposure",
+
+  "fair_plan_share_pct",
+
+  "high_extreme_risk_pct",
+
+];
+
+const CA_WILDFIRE_NONRENEW_SUFFIXES = [
+
+  "nonrenewed_policies",
+
+  "nonrenewal_rate_pct",
+
+];
+
+const CA_WILDFIRE_FEMA_SUFFIXES = [
+
+  "inspected_damage",
+
+  "ia_registrations",
+
+  "approved_claims",
+
+  "ihp_approved_amount",
+
+  "repair_replace_amount",
+
+  "rental_assist_amount",
+
+  "other_needs_amount",
+
+  "avg_ihp_per_approved_claim",
+
+  "registrations_per_1000_residents",
+
+];
 
 Object.entries(EVENT_CONFIGS).forEach(([id, event]) => {
 
@@ -269,6 +692,24 @@ Object.entries(EVENT_CONFIGS).forEach(([id, event]) => {
     event.variables = [...EVENT_VARIABLE_SUFFIXES.map((suffix) => `${event.prefix}${suffix}`), ...(event.extraVariables || [])];
 
     event.initialVariable = `${event.prefix}claim_count`;
+
+  } else if (event.kind === "ca_wildfire") {
+
+    const suffixes = event.hasNonRenewals
+
+      ? [...CA_WILDFIRE_CDI_SUFFIXES, ...CA_WILDFIRE_NONRENEW_SUFFIXES]
+
+      : [...CA_WILDFIRE_CDI_SUFFIXES];
+
+    event.variables = suffixes.map((suffix) => `${event.prefix}${suffix}`);
+
+    event.initialVariable = `${event.prefix}${event.defaultVar || "cat_fire_losses"}`;
+
+  } else if (event.kind === "ca_wildfire_fema") {
+
+    event.variables = CA_WILDFIRE_FEMA_SUFFIXES.map((suffix) => `${event.prefix}${suffix}`);
+
+    event.initialVariable = `${event.prefix}inspected_damage`;
 
   }
 
@@ -294,7 +735,9 @@ function eventConfigFromVariable(variable) {
 
   return Object.values(EVENT_CONFIGS).find((event) => {
 
-    if (name.startsWith(event.prefix)) return true;
+    if (event.prefix && name.startsWith(event.prefix)) return true;
+
+    if (event.variables && event.variables.includes(name)) return true;
 
     if (event.extraVariables && event.extraVariables.includes(name)) return true;
 
@@ -376,7 +819,17 @@ function isZeroIgnoredVariable(variable = state?.variable) {
 
   if (!variable) return false;
 
-  return String(variable).startsWith("emdat_");
+  const name = String(variable);
+
+  if (name.startsWith("emdat_")) return true;
+
+  if (name.startsWith("ca_wf_") && /(cat_fire|cat_smoke|total_fire|claims_per_1000|loss_per_capita|avg_loss_per_claim|nonrenewed_policies|inspected_damage|ihp_approved|repair_replace|rental_assist|other_needs|avg_ihp|ia_registrations|approved_claims|registrations_per_1000)/.test(name)) {
+
+    return true;
+
+  }
+
+  return false;
 
 }
 
@@ -630,6 +1083,90 @@ const labels = {
 
 
 Object.entries(EVENT_CONFIGS).forEach(([id, event]) => {
+
+  if (event.kind === "ca_wildfire") {
+
+    const p = event.prefix;
+
+    const nrSpan = id === "ca_wildfires_2018_2023" ? "2020-2023 " : "";
+
+    Object.assign(labels, {
+
+      [`${p}cat_fire_losses`]: `${event.name}: Catastrophic Wildfire Incurred Losses (USD)`,
+
+      [`${p}cat_fire_claims`]: `${event.name}: Catastrophic Wildfire Claims`,
+
+      [`${p}cat_smoke_losses`]: `${event.name}: Catastrophic Smoke Incurred Losses (USD)`,
+
+      [`${p}cat_smoke_claims`]: `${event.name}: Catastrophic Smoke Claims`,
+
+      [`${p}total_fire_smoke_losses`]: `${event.name}: Total Fire & Smoke Losses (USD)`,
+
+      [`${p}total_fire_smoke_claims`]: `${event.name}: Total Fire & Smoke Claims`,
+
+      [`${p}claims_per_1000_residents`]: `${event.name}: Fire & Smoke Claims per 1,000 Residents`,
+
+      [`${p}loss_per_capita`]: `${event.name}: Fire & Smoke Loss per Capita (USD)`,
+
+      [`${p}avg_loss_per_claim`]: `${event.name}: Avg Loss per Claim (USD)`,
+
+      [`${p}loss_ratio_pct`]: `${event.name}: Fire & Smoke Loss Ratio (%)`,
+
+      [`${p}earned_premium`]: `${event.name}: Residential Earned Premium (USD)`,
+
+      [`${p}earned_exposure`]: `${event.name}: Insured Policy-Years (Exposure)`,
+
+      [`${p}fair_plan_share_pct`]: `${event.name}: California FAIR Plan Share (%)`,
+
+      [`${p}high_extreme_risk_pct`]: `${event.name}: High / Extreme Wildfire Risk Policies (%)`,
+
+    });
+
+    if (event.hasNonRenewals) {
+
+      Object.assign(labels, {
+
+        [`${p}nonrenewed_policies`]: `${event.name}: ${nrSpan}Insurer Non-Renewals`,
+
+        [`${p}nonrenewal_rate_pct`]: `${event.name}: ${nrSpan}Insurer Non-Renewal Rate (%)`,
+
+      });
+
+    }
+
+    return;
+
+  }
+
+  if (event.kind === "ca_wildfire_fema") {
+
+    const p = event.prefix;
+
+    Object.assign(labels, {
+
+      [`${p}inspected_damage`]: `${event.name}: Inspected Homeowner Damage (USD)`,
+
+      [`${p}ia_registrations`]: `${event.name}: FEMA IA Registrations`,
+
+      [`${p}approved_claims`]: `${event.name}: Approved IA Claims`,
+
+      [`${p}ihp_approved_amount`]: `${event.name}: Approved IHP Aid Grants (USD)`,
+
+      [`${p}repair_replace_amount`]: `${event.name}: Home Repair & Replacement Grants (USD)`,
+
+      [`${p}rental_assist_amount`]: `${event.name}: Temporary Rental Grants (USD)`,
+
+      [`${p}other_needs_amount`]: `${event.name}: Personal Property & Other Grants (USD)`,
+
+      [`${p}avg_ihp_per_approved_claim`]: `${event.name}: Avg IHP Grant per Approved Claim (USD)`,
+
+      [`${p}registrations_per_1000_residents`]: `${event.name}: IA Registrations per 1,000 Residents`,
+
+    });
+
+    return;
+
+  }
 
   if (event.kind !== "nfip") return;
 
@@ -1220,6 +1757,7 @@ function parseUrlHashState() {
     if (params.get("tab")) out.tab = params.get("tab");
     if (params.get("theme")) out.theme = params.get("theme");
     if (params.get("infra")) out.infra = params.get("infra").split(",").map((s) => s.trim()).filter(Boolean);
+    if (params.get("live")) out.live = params.get("live").split(",").map((s) => s.trim()).filter(Boolean);
     if (params.get("roads") === "1") out.roads = true;
     if (params.get("rivers") === "1") out.rivers = true;
     if (params.get("nfhl") === "1") out.nfhl = true;
@@ -1283,6 +1821,10 @@ function buildUrlHashString() {
   }
   if (typeof weatherAlertsLayer !== "undefined" && weatherAlertsLayer.isEnabled()) {
     params.set("alerts", "1");
+  }
+  if (typeof liveHazardsLayer !== "undefined") {
+    const activeLive = liveHazardsLayer.getActiveKeys();
+    if (activeLive.length) params.set("live", activeLive.join(","));
   }
 
   const str = params.toString();
@@ -1882,6 +2424,346 @@ const variableMetadataOverrides = {
 
 
 Object.entries(EVENT_CONFIGS).forEach(([id, event]) => {
+
+  if (event.kind === "ca_wildfire") {
+
+    const p = event.prefix;
+
+    const cdiSource = "California Department of Insurance (CDI) Wildfire Risk & Losses Experience Report";
+
+    const cdiNonRenSource = "California Department of Insurance (CDI) Voluntary Market New, Renew & Non-Renew Report";
+
+    Object.assign(variableMetadataOverrides, {
+
+      [`${p}cat_fire_losses`]: {
+
+        definition: `Incurred private residential catastrophic wildfire losses (Coverage A Dwelling + Coverage C Contents) reported to CDI for ${event.name}.`,
+
+        unit: "USD",
+
+        interpretation: "Higher values indicate greater insured residential wildfire property damage.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}cat_fire_claims`]: {
+
+        definition: `Total number of catastrophic wildfire insurance claims (Coverage A + Coverage C) paid or incurred for ${event.name}.`,
+
+        unit: "Claims",
+
+        interpretation: "Higher values reflect greater claim volume across residential homeowners, dwelling fire, and FAIR Plan policies.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}cat_smoke_losses`]: {
+
+        definition: `Incurred catastrophic smoke damage losses (Coverage A + Coverage C) reported to CDI for ${event.name}.`,
+
+        unit: "USD",
+
+        interpretation: "Higher values highlight smoke damage and remediation claims inside and downwind of burn zones.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}cat_smoke_claims`]: {
+
+        definition: `Number of catastrophic smoke insurance claims (Coverage A + Coverage C) reported to CDI for ${event.name}.`,
+
+        unit: "Claims",
+
+        interpretation: "Higher values indicate elevated downwind smoke claim activity.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}total_fire_smoke_losses`]: {
+
+        definition: `Combined catastrophic and non-catastrophic fire and smoke incurred residential insurance losses for ${event.name}.`,
+
+        unit: "USD",
+
+        interpretation: "Comprehensive measure of total insured residential fire and smoke losses.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}total_fire_smoke_claims`]: {
+
+        definition: `Combined catastrophic and non-catastrophic fire and smoke claims allocated from ZIP codes to this census tract for ${event.name}.`,
+
+        unit: "Claims",
+
+        interpretation: "Total insured fire and smoke claim filings in the tract.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}claims_per_1000_residents`]: {
+
+        definition: `Estimated fire and smoke insurance claims per 1,000 tract residents for ${event.name}.`,
+
+        unit: "Claims per 1,000 residents",
+
+        interpretation: "Normalizes claim frequency by tract population.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}loss_per_capita`]: {
+
+        definition: `Estimated fire and smoke incurred losses per resident in the census tract for ${event.name}.`,
+
+        unit: "USD per capita",
+
+        interpretation: "Normalizes insured wildfire losses across tracts of different population size.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}avg_loss_per_claim`]: {
+
+        definition: `Average incurred residential loss per fire or smoke claim for ${event.name}.`,
+
+        unit: "USD per claim",
+
+        interpretation: "Higher values signal more severe per-property destruction (total losses vs smoke remediation).",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}loss_ratio_pct`]: {
+
+        definition: `Total residential fire and smoke incurred losses as a percentage of earned residential premium for ${event.name}.`,
+
+        unit: "Percent (%)",
+
+        interpretation: "Values above 100% indicate fire and smoke losses alone exceeded all residential property premiums collected in the county.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}earned_premium`]: {
+
+        definition: `Total residential property insurance earned premiums collected across all admitted insurers and the FAIR Plan for ${event.name}.`,
+
+        unit: "USD",
+
+        interpretation: "Reflects overall insured premium base in the county.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}earned_exposure`]: {
+
+        definition: `Total residential insured policy-years (earned exposure) across homeowners, renters, condo, dwelling fire, mobile home, and FAIR Plan policies.`,
+
+        unit: "Policy-years",
+
+        interpretation: "Measures the size of the insured residential market in the county.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}fair_plan_share_pct`]: {
+
+        definition: `Share of total county residential earned exposures written by the California FAIR Plan (insurer of last resort).`,
+
+        unit: "Percent (%)",
+
+        interpretation: "Higher shares indicate tighter voluntary insurance availability and greater reliance on residual market fire coverage.",
+
+        source: cdiSource,
+
+      },
+
+      [`${p}high_extreme_risk_pct`]: {
+
+        definition: `Percentage of county residential exposures classified in High or Extreme wildfire risk tiers in CDI reporting.`,
+
+        unit: "Percent (%)",
+
+        interpretation: "Higher percentages indicate concentrated physical wildfire hazard across insured homes.",
+
+        source: cdiSource,
+
+      },
+
+    });
+
+    if (event.hasNonRenewals) {
+
+      const nrNote = id === "ca_wildfires_2018_2023" ? " (aggregated over 2020-2023)" : "";
+
+      Object.assign(variableMetadataOverrides, {
+
+        [`${p}nonrenewed_policies`]: {
+
+          definition: `Total voluntary-market residential policies non-renewed by insurers${nrNote}.`,
+
+          unit: "Policies",
+
+          interpretation: "Higher counts reflect voluntary market retrenchment by private insurers.",
+
+          source: cdiNonRenSource,
+
+        },
+
+        [`${p}nonrenewal_rate_pct`]: {
+
+          definition: `Insurer-initiated non-renewals as a share of renewed plus non-renewed voluntary-market policies${nrNote}.`,
+
+          unit: "Percent (%)",
+
+          interpretation: "Higher rates show elevated underwriting pullback in wildfire-exposed counties.",
+
+          source: cdiNonRenSource,
+
+        },
+
+      });
+
+    }
+
+    return;
+
+  }
+
+  if (event.kind === "ca_wildfire_fema") {
+
+    const p = event.prefix;
+
+    const dr4856Source = "FEMA OpenFEMA Housing Assistance Owners & Renters (DR-4856), allocated to 2020 Census Tracts";
+
+    Object.assign(variableMetadataOverrides, {
+
+      [`${p}ia_registrations`]: {
+
+        definition: `Total valid FEMA Individual Assistance registrations across homeowners and renters allocated to this census tract for ${event.name}.`,
+
+        unit: "Registrations",
+
+        interpretation: "Higher counts reflect broader household disaster displacement and relief applications.",
+
+        source: dr4856Source,
+
+      },
+
+      [`${p}approved_claims`]: {
+
+        definition: `Number of Individual Assistance applications approved for FEMA housing or other needs grants for ${event.name}.`,
+
+        unit: "Approved claims",
+
+        interpretation: "Higher counts reflect confirmed disaster-eligible household losses.",
+
+        source: dr4856Source,
+
+      },
+
+      [`${p}inspected_damage`]: {
+
+        definition: `FEMA-verified homeowner structural damage assessed during Individual Assistance inspections for ${event.name}.`,
+
+        unit: "USD",
+
+        interpretation: "Direct federal inspection estimate of residential disaster damage.",
+
+        source: dr4856Source,
+
+      },
+
+      [`${p}ihp_approved_amount`]: {
+
+        definition: `Total FEMA Individuals and Households Program (IHP) grant dollars approved across repair, rental, and other needs assistance for ${event.name}.`,
+
+        unit: "USD",
+
+        interpretation: "Higher values indicate larger federal household recovery payouts.",
+
+        source: dr4856Source,
+
+      },
+
+      [`${p}repair_replace_amount`]: {
+
+        definition: `FEMA IHP home repair and replacement assistance approved for damaged owner-occupied residences for ${event.name}.`,
+
+        unit: "USD",
+
+        interpretation: "Reflects direct structural repair grants.",
+
+        source: dr4856Source,
+
+      },
+
+      [`${p}rental_assist_amount`]: {
+
+        definition: `FEMA IHP temporary rental assistance approved for displaced homeowners and renters for ${event.name}.`,
+
+        unit: "USD",
+
+        interpretation: "Reflects short-term housing displacement assistance.",
+
+        source: dr4856Source,
+
+      },
+
+      [`${p}other_needs_amount`]: {
+
+        definition: `FEMA Other Needs Assistance (ONA) approved for personal property, medical, moving, and disaster expenses for ${event.name}.`,
+
+        unit: "USD",
+
+        interpretation: "Higher values reflect uninsured non-housing household disaster needs.",
+
+        source: dr4856Source,
+
+      },
+
+      [`${p}avg_ihp_per_approved_claim`]: {
+
+        definition: `Average total FEMA IHP grant approved per eligible household claim for ${event.name}.`,
+
+        unit: "USD per claim",
+
+        interpretation: "Measures average federal relief grant size among approved applicants.",
+
+        source: dr4856Source,
+
+      },
+
+      [`${p}registrations_per_1000_residents`]: {
+
+        definition: `FEMA Individual Assistance registrations per 1,000 census tract residents for ${event.name}.`,
+
+        unit: "Registrations per 1,000 residents",
+
+        interpretation: "Normalizes disaster application density relative to tract population.",
+
+        source: dr4856Source,
+
+      },
+
+    });
+
+    return;
+
+  }
 
   if (id === "harvey" || event.kind !== "nfip") return;
 
@@ -2487,6 +3369,14 @@ const VARIABLE_GROUP_ORDER = [
 
   "Specific Event - Nationwide NFIP Policies (2023)",
 
+  ...Object.values(EVENT_CONFIGS)
+
+    .filter((e) => e.kind === "ca_wildfire" || e.kind === "ca_wildfire_fema")
+
+    .map((e) => `Specific Event - ${e.name}`),
+
+  "Specific Event - Live Earthquakes (USGS)",
+
   "Census - Demographics",
 
   "Census - Employment",
@@ -2832,7 +3722,7 @@ function setGroupedVariableOptions(element, values, selected) {
 
 
 
-  element.innerHTML = VARIABLE_GROUP_ORDER
+  element.innerHTML = Array.from(groups.keys())
 
     .filter((group) => groups.get(group)?.length)
 
@@ -2990,15 +3880,17 @@ function valueKind(variable) {
 
   if (/^inform_|^wri_|^ndgain_/.test(variable)) return "score";
 
+  if (/per_1000_residents/.test(variable)) return "number";
+
   if (/rate|pct|percent/.test(variable)) return "percent";
 
-  if (/gdp|income|rent|home_value|insurance|expected_annual_loss|wage|salary|earnings|payments|payment_per_claim|amount|share|damage/.test(variable)) {
+  if (/gdp|income|rent|home_value|insurance|expected_annual_loss|wage|salary|earnings|payments|payment_per_claim|amount|share|damage|losses|loss_per_capita|premium|loss_per_claim|ihp_per_approved_claim/.test(variable)) {
 
     return "dollar";
 
   }
 
-  if (/population|units|households|labor_force|employed|unemployed|exposure|claim_count|structures|deaths|affected|disaster_count|assessment_locations$|assessments_110_plus_mph$/.test(variable)) {
+  if (/population|units|households|labor_force|employed|unemployed|exposure|claim_count|claims|nonrenewed_policies|ia_registrations|structures|deaths|affected|disaster_count|assessment_locations$|assessments_110_plus_mph$/.test(variable)) {
 
     return "count";
 
@@ -5046,11 +5938,9 @@ updateInteractiveColorbar();
     },
 
     {
-
       responsive: true,
-
+      displayModeBar: false,
       displaylogo: false,
-
     },
 
   );
@@ -5350,11 +6240,9 @@ function renderTrend() {
       },
 
       {
-
         responsive: true,
-
+        displayModeBar: false,
         displaylogo: false,
-
       },
 
     );
@@ -5377,7 +6265,7 @@ function tableHtml(data) {
 
             row.state_name || "World",
 
-          )}</td><td>${formatValue(row.value, state.variable)}</td><td style="text-align:right;"><span class="row-card-pill">📋 Risk Card</span></td></tr>`,
+          )}</td><td>${formatValue(row.value, state.variable)}</td><td style="text-align:right;"><span class="row-card-pill">${iconSvg("clipboard", 12)}Risk Card</span></td></tr>`,
 
       )
 
@@ -5401,7 +6289,7 @@ function tableHtml(data) {
 
             state.variable,
 
-          )}</td><td style="text-align:right;"><span class="row-card-pill">📋 Risk Card</span></td></tr>`,
+          )}</td><td style="text-align:right;"><span class="row-card-pill">${iconSvg("clipboard", 12)}Risk Card</span></td></tr>`,
 
       )
 
@@ -5419,7 +6307,7 @@ function tableHtml(data) {
 
         (row) =>
 
-          `<tr data-geoid="${escapeHtml(row.GEOID)}" title="Click to view Underwriting Card"><td><strong>${escapeHtml(row.tract_name)}</strong></td><td>${escapeHtml(row.county_name)}</td><td>${escapeHtml(row.state_name)}</td><td>${formatValue(row.value, state.variable)}</td><td style="text-align:right;"><span class="row-card-pill">📋 Risk Card</span></td></tr>`,
+          `<tr data-geoid="${escapeHtml(row.GEOID)}" title="Click to view Underwriting Card"><td><strong>${escapeHtml(row.tract_name)}</strong></td><td>${escapeHtml(row.county_name)}</td><td>${escapeHtml(row.state_name)}</td><td>${formatValue(row.value, state.variable)}</td><td style="text-align:right;"><span class="row-card-pill">${iconSvg("clipboard", 12)}Risk Card</span></td></tr>`,
 
       )
 
@@ -5439,7 +6327,7 @@ function tableHtml(data) {
 
           row.state_name,
 
-        )}</td><td>${formatValue(row.value, state.variable)}</td><td style="text-align:right;"><span class="row-card-pill">📋 Risk Card</span></td></tr>`,
+        )}</td><td>${formatValue(row.value, state.variable)}</td><td style="text-align:right;"><span class="row-card-pill">${iconSvg("clipboard", 12)}Risk Card</span></td></tr>`,
 
     )
 
@@ -5717,7 +6605,7 @@ function renderInsuranceAnalysis(data) {
 
     },
 
-    { responsive: true, displaylogo: false },
+    { responsive: true, displayModeBar: false, displaylogo: false },
 
   );
 
@@ -6303,7 +7191,7 @@ async function renderAnalysis() {
 
     },
 
-    { responsive: true, displaylogo: false },
+    { responsive: true, displayModeBar: false, displaylogo: false },
 
   );
 
@@ -6722,7 +7610,9 @@ function readForm() {
 
   if (state.variable !== previousVariable) {
 
-    if (state.geography === "tract") {
+    cachedColorRangeKey = null;
+
+    if (state.geography === "tract" && !currentEventConfig()) {
 
       activeNationwideTractVariable = null;
 
@@ -8242,7 +9132,7 @@ async function activateLiveRiskLayers({ restoreFromHash = false } = {}) {
   const alertsCb = document.getElementById("nwsAlertsCheckbox");
   const roadsCb = document.getElementById("infraRoadsCheckbox");
 
-  if (restoreFromHash && initialHashState && (initialHashState.alerts || initialHashState.infra?.length || initialHashState.roads || initialHashState.rivers || initialHashState.nfhl)) {
+  if (restoreFromHash && initialHashState && (initialHashState.alerts || initialHashState.infra?.length || initialHashState.live?.length || initialHashState.roads || initialHashState.rivers || initialHashState.nfhl)) {
     if (initialHashState.alerts && alertsCb && !alertsCb.checked) {
       alertsCb.checked = true;
       alertsCb.dispatchEvent(new Event("change"));
@@ -8250,6 +9140,15 @@ async function activateLiveRiskLayers({ restoreFromHash = false } = {}) {
     if (Array.isArray(initialHashState.infra)) {
       for (const key of initialHashState.infra) {
         const cb = document.querySelector(`.infra-checkbox[data-infra-key="${key}"]`);
+        if (cb && !cb.checked) {
+          cb.checked = true;
+          cb.dispatchEvent(new Event("change"));
+        }
+      }
+    }
+    if (Array.isArray(initialHashState.live)) {
+      for (const key of initialHashState.live) {
+        const cb = document.querySelector(`.live-feed-checkbox[data-live-feed="${key}"]`);
         if (cb && !cb.checked) {
           cb.checked = true;
           cb.dispatchEvent(new Event("change"));
@@ -8293,6 +9192,15 @@ function clearLiveRiskLayers() {
       cb.dispatchEvent(new Event("change"));
     }
   });
+  document.querySelectorAll('.live-feed-checkbox[data-live-feed]').forEach((cb) => {
+    if (cb.checked) {
+      cb.checked = false;
+      cb.dispatchEvent(new Event("change"));
+    }
+  });
+  if (typeof liveHazardsLayer !== "undefined") {
+    liveHazardsLayer.clearAll();
+  }
   if (roadsCb && roadsCb.checked) {
     roadsCb.checked = false;
     roadsCb.dispatchEvent(new Event("change"));
@@ -9443,6 +10351,7 @@ function initTractMap() {
 
     infraLayer?.reapplyActiveLayers();
     weatherAlertsLayer?.reapplyIfEnabled();
+    liveHazardsLayer?.reapplyActiveFeeds();
     syncColorbarAlertsMode();
 
     tractMap.on("moveend", () => {
@@ -10081,7 +10990,11 @@ function fitTractStateSelection() {
 
 
 
-  const fitKey = state.selectedStates.join("|");
+  const activeEvent = currentEventConfig();
+
+  const eventFitScope = activeEvent && (activeEvent.focusBounds || activeEvent.focusCounties) ? `::${activeEvent.id}` : "";
+
+  const fitKey = `${state.selectedStates.join("|")}${eventFitScope}`;
 
   if (fitKey === lastTractStateFitKey) return;
 
@@ -10092,7 +11005,17 @@ function fitTractStateSelection() {
     return;
   }
 
+  if (activeEvent && Array.isArray(activeEvent.focusBounds) && activeEvent.focusBounds.length === 4) {
 
+    const [west, south, east, north] = activeEvent.focusBounds;
+
+    tractMap.fitBounds([[west, south], [east, north]], { padding: MAP_FIT_PADDING, maxZoom: 11, duration: 650 });
+
+    lastTractStateFitKey = fitKey;
+
+    return;
+
+  }
 
   if (!state.selectedStates.length) {
 
@@ -10108,6 +11031,8 @@ function fitTractStateSelection() {
 
   const selected = new Set(state.selectedStates);
 
+  const focusCountySet = activeEvent && Array.isArray(activeEvent.focusCounties) ? new Set(activeEvent.focusCounties) : null;
+
   const bounds = new maplibregl.LngLatBounds();
 
 
@@ -10119,6 +11044,8 @@ function fitTractStateSelection() {
     const stateName = TRACT_STATES[geoid.slice(0, 2)];
 
     if (!selected.has(stateName) || !Array.isArray(county.bounds)) return;
+
+    if (focusCountySet && !focusCountySet.has(geoid)) return;
 
 
 
@@ -10134,7 +11061,7 @@ function fitTractStateSelection() {
 
   if (!bounds.isEmpty()) {
 
-    tractMap.fitBounds(bounds, { padding: MAP_FIT_PADDING, maxZoom: 8, duration: 650 });
+    tractMap.fitBounds(bounds, { padding: MAP_FIT_PADDING, maxZoom: focusCountySet ? 10 : 8, duration: 650 });
 
   }
 
@@ -10965,11 +11892,31 @@ function refreshTractMapValues() {
 
 
 
-  if (!values.length) return;
+  if (!values.length) {
 
+    const emptyExpr = resolveAlertsAwareFill(getTractStepFillExpression(0, 1));
 
+    tractMap.setPaintProperty("tract-fill", "fill-color", emptyExpr);
 
-  let [cmin, cmax] = colorRange(values, state.scaleMode);
+    if (tractMap.getLayer("admin-fill")) {
+
+      tractMap.setPaintProperty("admin-fill", "fill-color", emptyExpr);
+
+    }
+
+    updateInteractiveColorbar();
+
+    return;
+
+  }
+
+  const rangeValues = isZeroIgnoredVariable(state.variable)
+
+    ? values.filter((v) => v > 0)
+
+    : values;
+
+  let [cmin, cmax] = colorRange(rangeValues.length ? rangeValues : values, state.scaleMode);
 
   if (cmin === cmax) cmax = cmin + 1;
 
@@ -12291,6 +13238,14 @@ const weatherAlertsLayer = createWeatherAlertsLayer({
   escapeHtml,
   isPickModeActive: () => infraRoutePickActive || isDrawModeActive(),
 });
+
+const liveHazardsLayer = createLiveHazardsLayer({
+  maplibregl,
+  getMap: () => tractMap,
+  isDarkMode,
+  escapeHtml,
+  isPickModeActive: () => infraRoutePickActive || isDrawModeActive(),
+});
 let infraRoutePickActive = false;
 let lastInfraRoutePickTime = 0;
 let handleInfraRoutePick = async () => {};
@@ -12467,6 +13422,60 @@ let setInfraRoutePickMode = () => {};
     if (alertsCb?.checked) toggleNwsAlerts(true, true);
   });
 
+  const liveFeedCbs = document.querySelectorAll(".live-feed-checkbox[data-live-feed]");
+  const liveFeedsRefreshBtn = document.getElementById("liveFeedsRefreshBtn");
+
+  function syncLiveRefreshBtn() {
+    if (!liveFeedsRefreshBtn) return;
+    liveFeedsRefreshBtn.classList.toggle("hidden", liveHazardsLayer.getActiveKeys().length === 0);
+  }
+
+  async function toggleLiveFeed(cb, enabled, forceRefresh = false) {
+    const key = cb.dataset.liveFeed;
+    const label = liveHazardsLayer.FEED_CONFIG[key]?.label || key;
+    const countEl = document.getElementById(`liveCount-${key}`);
+    cb.disabled = true;
+    if (statusEl) {
+      statusEl.textContent = enabled ? `Fetching live ${label}...` : `${label} hidden.`;
+    }
+    try {
+      const res = await liveHazardsLayer.setFeedEnabled(key, enabled, { forceRefresh });
+      if (countEl) {
+        countEl.textContent = res.enabled ? res.count.toLocaleString() : "";
+      }
+      syncLiveRefreshBtn();
+      scheduleUrlHashSync();
+      if (statusEl && res.enabled) {
+        statusEl.textContent = `Showing ${res.count.toLocaleString()} ${label} feature${res.count === 1 ? "" : "s"} (click for details).`;
+      }
+    } catch (err) {
+      console.error(`Live feed error (${key}):`, err);
+      cb.checked = !enabled;
+      if (countEl) countEl.textContent = "";
+      syncLiveRefreshBtn();
+      if (statusEl) {
+        statusEl.textContent = `Could not load ${label}.`;
+      }
+    } finally {
+      cb.disabled = false;
+    }
+  }
+
+  liveFeedCbs.forEach((cb) => {
+    cb.addEventListener("change", () => toggleLiveFeed(cb, cb.checked, false));
+  });
+
+  liveFeedsRefreshBtn?.addEventListener("click", async () => {
+    liveFeedsRefreshBtn.disabled = true;
+    try {
+      const activeCbs = Array.from(liveFeedCbs).filter((cb) => cb.checked);
+      await Promise.all(activeCbs.map((cb) => toggleLiveFeed(cb, true, true)));
+      if (alertsCb?.checked) await toggleNwsAlerts(true, true);
+    } finally {
+      liveFeedsRefreshBtn.disabled = false;
+    }
+  });
+
   const pickBtn = document.getElementById("infraRoutePickBtn");
   const clearBtn = document.getElementById("infraRouteClearBtn");
   const typeSelect = document.getElementById("infraRouteType");
@@ -12589,7 +13598,7 @@ let setInfraRoutePickMode = () => {};
     infraRoutePickActive = Boolean(active);
     if (pickBtn) {
       pickBtn.classList.toggle("is-picking", infraRoutePickActive);
-      pickBtn.textContent = infraRoutePickActive ? "📍 Click Map Point... (Esc)" : "📍 Route from Map Point";
+      pickBtn.innerHTML = infraRoutePickActive ? `${iconSvg("pin", 14)}Click Map Point... (Esc)` : `${iconSvg("pin", 14)}Route from Map Point`;
     }
     if (addressBox) {
       addressBox.classList.toggle("hidden", !infraRoutePickActive);
@@ -12828,6 +13837,222 @@ if (mobileOverlay) {
 
 }
 
+function resolveDictionaryMapTarget(rawCode) {
+  const code = String(rawCode || "").trim();
+  if (!code) return null;
+
+  const ev = eventConfigFromVariable(code);
+  if (ev) {
+    return { kind: "event", eventId: ev.id, variable: code, hint: "Open Event on Map →" };
+  }
+
+  const nfipAlias = {
+    average_payment_per_claim: "average_payment_per_claim",
+    building_payments: "building_payments",
+    contents_payments: "contents_payments",
+    compliance_payments: "icc_payments",
+    nfip_claim_count: "claim_count",
+    nfip_claim_payments_per_capita: "claim_payments_per_capita",
+    nfip_claims_per_1_000_residents: "claims_per_1000_residents",
+    nfip_claims_per_1000_residents: "claims_per_1000_residents",
+    total_claim_payments: "total_claim_payments",
+  };
+  if (nfipAlias[code]) {
+    const curEv = currentEventConfig();
+    const targetEv = curEv?.kind === "nfip" ? curEv : EVENT_CONFIGS.ian;
+    if (targetEv) {
+      return {
+        kind: "event",
+        eventId: targetEv.id,
+        variable: `${targetEv.prefix}${nfipAlias[code]}`,
+        hint: `Open on ${targetEv.name} →`,
+      };
+    }
+  }
+
+  const underwritingAlias = {
+    indicative_loss_cost_rate: { variable: "fema_expected_annual_loss", mode: "fema", hint: "Open FEMA EAL on Map →" },
+    peril_loss_composition: { variable: "fema_risk_score", mode: "fema", hint: "Open Risk Score on Map →" },
+    fema_crs_class: { variable: "fema_flood_risk_score", mode: "fema", hint: "Open Flood Risk on Map →" },
+  };
+  if (underwritingAlias[code]) {
+    return { kind: "annual", ...underwritingAlias[code] };
+  }
+
+  if (isGlobalVariable(code) || /^(wb_|ndgain_|emdat_|wri_|inform_|cereal_yield_)/.test(code)) {
+    return { kind: "global", mode: "global", variable: code, hint: "Open Global Map →" };
+  }
+
+  if (
+    code === "ag_loss_cost_rate" ||
+    code === "total_agriculture_eal" ||
+    code === "fema_drought_total_exposure" ||
+    code.includes("_agriculture_")
+  ) {
+    return { kind: "annual", mode: "agriculture", geography: "county", variable: code, hint: "Open Ag Risk Map →" };
+  }
+
+  const isKnownVar =
+    Object.prototype.hasOwnProperty.call(labels, code) ||
+    (Array.isArray(variables) && variables.includes(code)) ||
+    code.startsWith("fema_");
+  if (!isKnownVar) return null;
+
+  const cat = getVariableCategory(code);
+  if (cat === "fema" || cat === "census") {
+    return { kind: "annual", mode: cat, variable: code, hint: "Open on Map →" };
+  }
+
+  return null;
+}
+
+function pickAutoColorScale(variable) {
+  const name = String(variable || "").toLowerCase();
+  if (/anomaly/.test(name)) return "RdBu";
+  if (/(^ca_wf_|^camp_fire_|wildfire|heat_wave|drought|earthquake|^usgs_eq_)/.test(name)) return "YlOrRd";
+  if (/^emdat_/.test(name)) return "Reds";
+  if (/(_nfip_|^nfip_|flood|hurricane|precip|^wri_|drinking_water)/.test(name)) return "Blues";
+  if (/(^fema_risk_score|^fema_expected_annual_loss|^fema_eal_score|tornado|strong_wind|hail|social_vulnerability|^inform_|homeowners_insurance|ag_loss_cost_rate|agriculture_eal)/.test(name)) {
+    return "Plasma";
+  }
+  return "Viridis";
+}
+
+function triggerAutoQuantile() {
+  const applyQuant = () => {
+    const btn = document.getElementById("colorbarQuantileBtn");
+    if (btn) btn.click();
+  };
+  requestAnimationFrame(() => {
+    applyQuant();
+    // If annual tract parquets are still streaming in, re-apply quantiles shortly after first states arrive
+    if (state.geography === "tract" && !currentEventConfig() && tractRowsByState.size === 0) {
+      setTimeout(applyQuant, 650);
+    }
+  });
+}
+
+async function openVariableOnMapFromDictionary(rawCode) {
+  const target = resolveDictionaryMapTarget(rawCode);
+  if (!target) return;
+
+  try {
+    const prevMode = state.dataMode;
+    if (prevMode === "live_risk") {
+      clearLiveRiskLayers();
+    }
+    stopYearAnimation();
+
+    const nextColorScale = pickAutoColorScale(target.variable);
+    state.colorScale = nextColorScale;
+    if (els.colorScaleSelect) els.colorScaleSelect.value = nextColorScale;
+
+    if (target.kind === "event") {
+      if (state.dataMode !== target.eventId) {
+        await loadSpecificEvent(target.eventId);
+        syncGeographySelectLocking();
+      }
+      state.variable = target.variable;
+      state.colorScale = nextColorScale;
+      if (els.colorScaleSelect) els.colorScaleSelect.value = nextColorScale;
+      state.activeTab = "map";
+      if (els.variableSelect) els.variableSelect.value = target.variable;
+      syncAnalysisVariableOptions();
+      cachedColorRangeKey = null;
+      render();
+      triggerAutoQuantile();
+      return;
+    }
+
+    if (target.kind === "global") {
+      state.dataMode = "global";
+      state.geography = "global";
+      state.variable = target.variable;
+      state.activeTab = "map";
+      if (els.dataModeSelect) els.dataModeSelect.value = "global";
+      if (els.geographySelect) {
+        els.geographySelect.disabled = false;
+        els.geographySelect.value = "global";
+      }
+      syncGeographySelectLocking();
+      tractRowsByState.clear();
+      activeNationwideTractVariable = null;
+      tractMap?.removeFeatureState({ source: "us-tracts", sourceLayer: "tracts" });
+      await loadGeography({ preserveVariable: true });
+      triggerAutoQuantile();
+      return;
+    }
+
+    // Annual Census / FEMA / Agriculture
+    const targetMode = target.mode;
+    const prevGeo = state.geography;
+    let nextGeo = target.geography || (prevGeo === "state" || prevGeo === "tract" ? prevGeo : "county");
+    if (targetMode === "agriculture") nextGeo = "county";
+    if (nextGeo === "global") nextGeo = "county";
+
+    state.dataMode = targetMode;
+    state.geography = nextGeo;
+    state.variable = target.variable;
+    state.activeTab = "map";
+    if (els.dataModeSelect) els.dataModeSelect.value = targetMode;
+    if (els.geographySelect) {
+      els.geographySelect.disabled = false;
+      els.geographySelect.value = nextGeo;
+    }
+    syncGeographySelectLocking();
+    cachedColorRangeKey = null;
+
+    if (!isAnnualMode(prevMode) || prevGeo === "global" || prevGeo !== nextGeo) {
+      tractRowsByState.clear();
+      activeNationwideTractVariable = null;
+      tractMap?.removeFeatureState({ source: "us-tracts", sourceLayer: "tracts" });
+      await loadGeography({ preserveVariable: true });
+      if (state.variable !== target.variable && state.geography === "tract") {
+        // Variable only available at county level (e.g. state/county-only metric)
+        state.geography = "county";
+        state.variable = target.variable;
+        if (els.geographySelect) els.geographySelect.value = "county";
+        await loadGeography({ preserveVariable: true });
+      }
+      triggerAutoQuantile();
+      return;
+    }
+
+    if (state.geography === "tract") {
+      tractRowsByState.clear();
+      activeNationwideTractVariable = null;
+      tractMap?.removeFeatureState({ source: "us-tracts", sourceLayer: "tracts" });
+    }
+    setGroupedVariableOptions(els.variableSelect, variables, state.variable);
+    syncAnalysisVariableOptions();
+    syncYearAnimationControls({ preserveYear: true });
+    render();
+    triggerAutoQuantile();
+  } catch (err) {
+    console.error("Failed to open dictionary variable on map:", err);
+    if (els.status) {
+      els.status.textContent = `Could not open variable ${rawCode} on map.`;
+    }
+  }
+}
+
+const methodologyModal = createMethodologyModal({
+  escapeHtml,
+  getLabels: () => labels,
+  getMetadataOverrides: () => variableMetadataOverrides,
+  getVariableMetadata: (code) => ({
+    ...defaultMetadata(code),
+    ...(variableMetadataOverrides[code] || {}),
+  }),
+  getActiveVariable: () => state.variable,
+  canNavigateToVariable: (item) => resolveDictionaryMapTarget(item?.code),
+  onSelectVariable: (code) => openVariableOnMapFromDictionary(code),
+});
+
+document.getElementById("methodologyBtn")?.addEventListener("click", () => {
+  methodologyModal.toggle();
+});
+
 // Global Keyboard Shortcuts & Cheat Sheet (?)
 function toggleShortcutsModal(forceClose = false) {
   let backdrop = document.getElementById("shortcutsModalBackdrop");
@@ -12856,6 +14081,7 @@ function toggleShortcutsModal(forceClose = false) {
           <div class="shortcut-row"><kbd>E</kbd><span>Open Export Map</span></div>
           <div class="shortcut-row"><kbd>I</kbd><span>Toggle Infrastructure menu</span></div>
           <div class="shortcut-row"><kbd>W</kbd><span>Toggle Live NWS Weather Alerts</span></div>
+          <div class="shortcut-row"><kbd>M</kbd><span>Open Methodology &amp; Data Dictionary</span></div>
           <div class="shortcut-row"><kbd>T</kbd><span>Toggle Dark / Light mode</span></div>
           <div class="shortcut-row"><kbd>L</kbd><span>Copy shareable view link</span></div>
           <div class="shortcut-row"><kbd>Esc</kbd><span>Exit active mode or close modal</span></div>
@@ -12890,9 +14116,15 @@ document.addEventListener("keydown", (e) => {
   };
   const riskCardOpen = isModalOpen("riskCardBackdrop");
   const exportModalOpen = isModalOpen("exportModalBackdrop");
+  const methModalOpen = methodologyModal.isOpen();
   const shortcutsOpen = isModalOpen("shortcutsModalBackdrop");
 
   if (e.key === "Escape") {
+    if (methModalOpen) {
+      e.preventDefault();
+      methodologyModal.close();
+      return;
+    }
     if (shortcutsOpen) {
       e.preventDefault();
       toggleShortcutsModal(true);
@@ -12935,7 +14167,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (riskCardOpen || exportModalOpen || shortcutsOpen) return;
+  if (riskCardOpen || exportModalOpen || methModalOpen || shortcutsOpen) return;
 
   if (e.key === "/") {
     e.preventDefault();
@@ -13048,6 +14280,12 @@ document.addEventListener("keydown", (e) => {
       alertsCbEl.checked = !alertsCbEl.checked;
       alertsCbEl.dispatchEvent(new Event("change"));
     }
+    return;
+  }
+
+  if (keyLower === "m") {
+    e.preventDefault();
+    methodologyModal.toggle();
     return;
   }
 

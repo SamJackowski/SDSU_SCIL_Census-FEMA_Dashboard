@@ -350,7 +350,7 @@ export function createStatsExplorer(ctx) {
     };
   }
 
-  const plotConfig = { responsive: true, displaylogo: false };
+  const plotConfig = { responsive: true, displayModeBar: false, displaylogo: false };
 
   /* ============================ Distribution ============================ */
 

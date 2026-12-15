@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peril Duel — Daily FEMA Natural Hazard Risk Game | iCHARMrisk</title>
+  <link rel="stylesheet" href="peril-duel.css">
+</head>
+<body>
+  <!-- Top Bar (iCHARM Games style) -->
+  <nav class="pd-topbar" aria-label="Primary navigation">
+    <div class="pd-topbar-inner">
+      <a href="index.html" class="pd-brand-link" title="Back to iCHARMrisk Dashboard">
+        <span class="pd-rainbow-text">iCHARM Games</span>
+      </a>
+      <div class="pd-topbar-nav">
+        <a href="index.html" class="pd-nav-pill">Home</a>
+        <span class="pd-nav-pill is-active">Peril Duel</span>
+        <button type="button" id="pdStatsBtn" class="pd-icon-btn" title="Your Stats" aria-label="Your Stats"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>
+        <button type="button" id="pdThemeBtn" class="pd-icon-btn" title="Toggle Light / Dark theme" aria-label="Toggle Light / Dark theme"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="pd-shell">
+    <!-- Hero Row -->
+    <header class="pd-hero">
+      <div class="pd-hero-left">
+        <div class="pd-eyebrow">SDSU CLIMATE INFORMATICS LAB</div>
+        <h1 class="pd-hero-title">Peril <span class="pd-hero-grad">Duel</span></h1>
+        <p class="pd-hero-sub">
+          iCHARM daily risk puzzle &bull; <span id="pdDuelNumber">Daily #1</span> &bull; <span id="pdRoundLabel">Round 1 of 5</span>
+        </p>
+      </div>
+      <div class="pd-hero-controls">
+        <div class="pd-seg-group" role="group" aria-label="Game mode">
+          <button type="button" id="pdDailyModeBtn" class="pd-seg-btn is-active">Daily</button>
+          <button type="button" id="pdPracticeModeBtn" class="pd-seg-btn">Practice</button>
+        </div>
+        <button type="button" id="pdHowBtn" class="pd-help-pill">
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          How to play
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="pd-workspace">
+      <!-- Left Column: Game Matchup Panel + Context Strip -->
+      <section class="pd-left-col">
+        <div class="pd-panel pd-game-panel">
+          <div class="pd-panel-head">
+            <div class="pd-panel-title-wrap">
+              <span class="pd-panel-title">Mystery matchup</span>
+              <span id="pdCategoryTag" class="pd-cat-tag">Loading...</span>
+            </div>
+            <div id="pdDots" class="pd-dots" aria-label="Round progress"></div>
+          </div>
+
+          <!-- Active Round View -->
+          <div id="pdRoundView">
+            <div class="pd-prompt-block">
+              <h2 id="pdQuestionTitle" class="pd-question">Loading today's Peril Duel...</h2>
+              <p id="pdQuestionHint" class="pd-hint"></p>
+            </div>
+
+            <div id="pdArena" class="pd-arena">
+              <button type="button" id="pdCardA" class="pd-county-card pd-card-a" disabled>
+                <div class="pd-card-top">
+                  <span class="pd-side-badge"><span class="pd-pin-dot pd-pin-a"></span>Option A</span>
+                  <span id="pdStateA" class="pd-state-pill">--</span>
+                </div>
+                <h3 id="pdNameA" class="pd-county-name">Loading...</h3>
+                <div id="pdPopA" class="pd-county-meta">Pop: --</div>
+                <div id="pdRevealA" class="pd-reveal hidden">
+                  <div id="pdValA" class="pd-reveal-val">--</div>
+                  <div id="pdStatusA" class="pd-reveal-status"></div>
+                </div>
+              </button>
+
+              <div class="pd-vs-badge" aria-hidden="true">VS</div>
+
+              <button type="button" id="pdCardB" class="pd-county-card pd-card-b" disabled>
+                <div class="pd-card-top">
+                  <span class="pd-side-badge"><span class="pd-pin-dot pd-pin-b"></span>Option B</span>
+                  <span id="pdStateB" class="pd-state-pill">--</span>
+                </div>
+                <h3 id="pdNameB" class="pd-county-name">Loading...</h3>
+                <div id="pdPopB" class="pd-county-meta">Pop: --</div>
+                <div id="pdRevealB" class="pd-reveal hidden">
+                  <div id="pdValB" class="pd-reveal-val">--</div>
+                  <div id="pdStatusB" class="pd-reveal-status"></div>
+                </div>
+              </button>
+            </div>
+
+            <div id="pdRoundFooter" class="pd-round-footer hidden">
+              <div id="pdResultBanner" class="pd-result-banner"></div>
+              <div class="pd-footer-actions">
+                <a id="pdExploreLink" href="index.html" target="_blank" rel="noopener noreferrer" class="pd-secondary-btn">Explore on Map ↗</a>
+                <button type="button" id="pdNextBtn" class="pd-primary-btn">Next Round →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary View -->
+          <div id="pdSummaryCard" class="pd-summary-card hidden">
+            <div class="pd-summary-hero">
+              <div id="pdSummaryScore" class="pd-summary-score">0 / 5</div>
+              <h2 id="pdSummaryTitle">Daily Peril Duel Complete!</h2>
+              <p id="pdSummarySub" class="pd-summary-sub"></p>
+            </div>
+
+            <div id="pdSummaryGrid" class="pd-summary-grid"></div>
+
+            <div class="pd-stats-strip">
+              <div class="pd-stat-box">
+                <span id="pdStatPlayed" class="pd-stat-num">0</span>
+                <span class="pd-stat-lbl">Played</span>
+              </div>
+              <div class="pd-stat-box">
+                <span id="pdStatStreak" class="pd-stat-num">0</span>
+                <span class="pd-stat-lbl">Streak</span>
+              </div>
+              <div class="pd-stat-box">
+                <span id="pdStatBest" class="pd-stat-num">0</span>
+                <span class="pd-stat-lbl">Best</span>
+              </div>
+              <div class="pd-stat-box">
+                <span id="pdStatPerfect" class="pd-stat-num">0</span>
+                <span class="pd-stat-lbl">5/5 Perfect</span>
+              </div>
+            </div>
+
+            <div class="pd-summary-actions">
+              <button type="button" id="pdShareBtn" class="pd-primary-btn"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Share Result</button>
+              <button type="button" id="pdPracticeBtn" class="pd-secondary-btn"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg>Play Practice Round</button>
+            </div>
+            <div id="pdCountdown" class="pd-countdown"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Context Card (KOPPEN CLASS style card) -->
+        <div class="pd-panel pd-context-card">
+          <div class="pd-context-label">GEOGRAPHIC &amp; DATA CONTEXT</div>
+          <div id="pdContextText" class="pd-context-val">FEMA National Risk Index (NRI)</div>
+        </div>
+      </section>
+
+      <!-- Right Column: US County Locations Map Card -->
+      <aside class="pd-right-col">
+        <div class="pd-panel pd-map-panel">
+          <div class="pd-panel-head">
+            <span class="pd-panel-title">County locations</span>
+            <div class="pd-map-controls">
+              <div class="pd-seg-group pd-seg-sm" role="group" aria-label="Map zoom view">
+                <button type="button" id="pdMapUsBtn" class="pd-seg-btn is-active">US Map</button>
+                <button type="button" id="pdMapFocusBtn" class="pd-seg-btn">Focus</button>
+              </div>
+              <button type="button" id="pdMapRecenterBtn" class="pd-mini-btn">Recenter</button>
+            </div>
+          </div>
+
+          <div class="pd-map-stage">
+            <canvas id="pdUsMapCanvas" aria-label="Interactive US map showing the locations of the two competing counties"></canvas>
+            <div id="pdMapLegend" class="pd-map-legend">
+              <span class="pd-leg-item"><span class="pd-pin-dot pd-pin-a"></span><span id="pdMapLegA">County A</span></span>
+              <span class="pd-leg-item"><span class="pd-pin-dot pd-pin-b"></span><span id="pdMapLegB">County B</span></span>
+            </div>
+          </div>
+
+          <div class="pd-map-hint" id="pdMapHint">Drag to pan &bull; Scroll to zoom</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Stats Modal -->
+  <div id="pdStatsModal" class="pd-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Peril Duel Statistics">
+    <div class="pd-modal">
+      <div class="pd-modal-head">
+        <h3>Peril Duel Statistics</h3>
+        <button type="button" id="pdStatsClose" class="pd-icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="pd-stats-strip" style="margin: 14px 0;">
+        <div class="pd-stat-box">
+          <span id="pdModalPlayed" class="pd-stat-num">0</span>
+          <span class="pd-stat-lbl">Played</span>
+        </div>
+        <div class="pd-stat-box">
+          <span id="pdModalStreak" class="pd-stat-num">0</span>
+          <span class="pd-stat-lbl">Streak</span>
+        </div>
+        <div class="pd-stat-box">
+          <span id="pdModalBest" class="pd-stat-num">0</span>
+          <span class="pd-stat-lbl">Best</span>
+        </div>
+        <div class="pd-stat-box">
+          <span id="pdModalPerfect" class="pd-stat-num">0</span>
+          <span class="pd-stat-lbl">Perfect 5/5</span>
+        </div>
+      </div>
+      <p class="pd-modal-note">Daily Duel refreshes at midnight local time. Data comes from FEMA National Risk Index (NRI) county records.</p>
+    </div>
+  </div>
+
+  <!-- How to Play Modal -->
+  <div id="pdHowModal" class="pd-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="How to Play Peril Duel">
+    <div class="pd-modal">
+      <div class="pd-modal-head">
+        <h3>How to Play Peril Duel</h3>
+        <button type="button" id="pdHowClose" class="pd-icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <ul class="pd-how-list">
+        <li>Each daily game consists of <strong>5 head-to-head US county matchups</strong> across FEMA natural hazard expected annual losses, risk scores, and community resilience.</li>
+        <li>Inspect both counties' locations on the interactive <strong>US map</strong> and choose which county ranks higher on the prompted metric.</li>
+        <li>Hover or click <strong>Focus</strong> on the map to zoom directly into the two states and compare regional exposure.</li>
+        <li>Switch between <strong>Daily</strong> (shared daily seed for everyone) and <strong>Practice</strong> for unlimited random matchups.</li>
+      </ul>
+      <p class="pd-modal-note">Source: FEMA National Risk Index (NRI).</p>
+    </div>
+  </div>
+
+  <script type="module" src="peril-duel.js"></script>
+</body>
+</html>

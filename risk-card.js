@@ -1,3 +1,5 @@
+import { iconSvg } from "./icons.js";
+
 export function createRiskCard(ctx) {
   let activeData = null;
   const rawTractParquetCache = new Map();
@@ -94,7 +96,7 @@ export function createRiskCard(ctx) {
       return {
         era: "Pre-1980 Housing Stock",
         alertClass: "code-alert-warning",
-        icon: "⚠️",
+        icon: iconSvg("alert", 15),
         note: "Predates modern model building codes. Increased susceptibility to wind envelope breach, unreinforced roof connections, and plumbing freeze. Inquire about secondary water resistance (SWR) and roof replacement age."
       };
     }
@@ -102,14 +104,14 @@ export function createRiskCard(ctx) {
       return {
         era: "1980–2001 Construction Era",
         alertClass: "code-alert-info",
-        icon: "ℹ️",
+        icon: iconSvg("alert", 15),
         note: "Intermediate building code vintage. Basic wind and seismic bracing standard; verify presence of hurricane clips, modern electrical panels, and defensible space in WUI zones."
       };
     }
     return {
       era: "Post-2002 Modern Code Construction",
       alertClass: "code-alert-success",
-      icon: "✅",
+      icon: iconSvg("check", 15),
       note: "Built under modern model building codes (IBC/IRC). Enhanced wind tie-downs, impact-resistant envelope standards, and modern fire-resistive materials significantly reduce pure loss risk."
     };
   }
@@ -315,7 +317,7 @@ export function createRiskCard(ctx) {
     const perils = [
       {
         name: "Inland Flood",
-        icon: "🌊",
+        icon: iconSvg("waves", 15),
         score: row.fema_inland_flood_risk_score,
         rating: row.fema_inland_flood_risk_rating,
         eal: row.fema_inland_flood_expected_annual_loss,
@@ -324,7 +326,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Coastal Flood & Surge",
-        icon: "🌊",
+        icon: iconSvg("waves", 15),
         score: row.fema_coastal_flood_risk_score,
         rating: row.fema_coastal_flood_risk_rating,
         eal: row.fema_coastal_flood_expected_annual_loss,
@@ -333,7 +335,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Hurricane Wind",
-        icon: "🌀",
+        icon: iconSvg("storm", 15),
         score: row.fema_hurricane_risk_score,
         rating: row.fema_hurricane_risk_rating,
         eal: row.fema_hurricane_expected_annual_loss,
@@ -342,7 +344,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Tornado",
-        icon: "🌪️",
+        icon: iconSvg("tornado", 15),
         score: row.fema_tornado_risk_score,
         rating: row.fema_tornado_risk_rating,
         eal: row.fema_tornado_expected_annual_loss,
@@ -351,7 +353,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Severe Hail",
-        icon: "⛈️",
+        icon: iconSvg("hail", 15),
         score: row.fema_hail_risk_score,
         rating: row.fema_hail_risk_rating,
         eal: row.fema_hail_expected_annual_loss,
@@ -360,7 +362,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Damaging Wind",
-        icon: "💨",
+        icon: iconSvg("wind", 15),
         score: row.fema_strong_wind_risk_score,
         rating: row.fema_strong_wind_risk_rating,
         eal: row.fema_strong_wind_expected_annual_loss,
@@ -369,7 +371,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Wildfire",
-        icon: "🔥",
+        icon: iconSvg("fire", 15),
         score: row.fema_wildfire_risk_score,
         rating: row.fema_wildfire_risk_rating,
         eal: row.fema_wildfire_expected_annual_loss,
@@ -378,7 +380,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Earthquake",
-        icon: "🌋",
+        icon: iconSvg("quake", 15),
         score: row.fema_earthquake_risk_score,
         rating: row.fema_earthquake_risk_rating,
         eal: row.fema_earthquake_expected_annual_loss,
@@ -387,7 +389,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Extreme Heat Wave",
-        icon: "☀️",
+        icon: iconSvg("sun", 15),
         score: row.fema_heat_wave_risk_score,
         rating: row.fema_heat_wave_risk_rating,
         eal: row.fema_heat_wave_expected_annual_loss,
@@ -395,7 +397,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Drought",
-        icon: "🏜️",
+        icon: iconSvg("heat", 15),
         score: row.fema_drought_risk_score,
         rating: row.fema_drought_risk_rating,
         eal: row.fema_drought_expected_annual_loss,
@@ -605,7 +607,7 @@ export function createRiskCard(ctx) {
     const perils = [
       {
         name: "Inland Flood",
-        icon: "🌊",
+        icon: iconSvg("waves", 15),
         score: tractValues.fema_inland_flood_risk_score ?? parentCountyRow.fema_inland_flood_risk_score,
         rating: tractValues.fema_inland_flood_risk_score !== undefined
           ? scoreToRating(tractValues.fema_inland_flood_risk_score)
@@ -615,7 +617,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Coastal Flood & Surge",
-        icon: "🌊",
+        icon: iconSvg("waves", 15),
         score: tractValues.fema_coastal_flood_risk_score ?? parentCountyRow.fema_coastal_flood_risk_score,
         rating: tractValues.fema_coastal_flood_risk_score !== undefined
           ? scoreToRating(tractValues.fema_coastal_flood_risk_score)
@@ -625,7 +627,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Hurricane Wind",
-        icon: "🌀",
+        icon: iconSvg("storm", 15),
         score: tractValues.fema_hurricane_risk_score ?? parentCountyRow.fema_hurricane_risk_score,
         rating: tractValues.fema_hurricane_risk_score !== undefined
           ? scoreToRating(tractValues.fema_hurricane_risk_score)
@@ -635,7 +637,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Wildfire",
-        icon: "🔥",
+        icon: iconSvg("fire", 15),
         score: tractValues.fema_wildfire_risk_score ?? parentCountyRow.fema_wildfire_risk_score,
         rating: tractValues.fema_wildfire_risk_score !== undefined
           ? scoreToRating(tractValues.fema_wildfire_risk_score)
@@ -645,7 +647,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Tornado",
-        icon: "🌪️",
+        icon: iconSvg("tornado", 15),
         score: tractValues.fema_tornado_risk_score ?? parentCountyRow.fema_tornado_risk_score,
         rating: tractValues.fema_tornado_risk_score !== undefined
           ? scoreToRating(tractValues.fema_tornado_risk_score)
@@ -655,7 +657,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Severe Hail",
-        icon: "⛈️",
+        icon: iconSvg("hail", 15),
         score: tractValues.fema_hail_risk_score ?? parentCountyRow.fema_hail_risk_score,
         rating: tractValues.fema_hail_risk_score !== undefined
           ? scoreToRating(tractValues.fema_hail_risk_score)
@@ -665,7 +667,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Earthquake",
-        icon: "🌋",
+        icon: iconSvg("quake", 15),
         score: tractValues.fema_earthquake_risk_score ?? parentCountyRow.fema_earthquake_risk_score,
         rating: tractValues.fema_earthquake_risk_score !== undefined
           ? scoreToRating(tractValues.fema_earthquake_risk_score)
@@ -675,7 +677,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Damaging Wind",
-        icon: "💨",
+        icon: iconSvg("wind", 15),
         score: tractValues.fema_strong_wind_risk_score ?? parentCountyRow.fema_strong_wind_risk_score,
         rating: tractValues.fema_strong_wind_risk_score !== undefined
           ? scoreToRating(tractValues.fema_strong_wind_risk_score)
@@ -685,7 +687,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Extreme Heat Wave",
-        icon: "☀️",
+        icon: iconSvg("sun", 15),
         score: tractValues.fema_heat_wave_risk_score ?? parentCountyRow.fema_heat_wave_risk_score,
         rating: tractValues.fema_heat_wave_risk_score !== undefined
           ? scoreToRating(tractValues.fema_heat_wave_risk_score)
@@ -695,7 +697,7 @@ export function createRiskCard(ctx) {
       },
       {
         name: "Drought",
-        icon: "🏜️",
+        icon: iconSvg("heat", 15),
         score: tractValues.fema_drought_risk_score ?? parentCountyRow.fema_drought_risk_score,
         rating: tractValues.fema_drought_risk_score !== undefined
           ? scoreToRating(tractValues.fema_drought_risk_score)
@@ -847,14 +849,14 @@ export function createRiskCard(ctx) {
     const lossCostRate = buildingExposure > 0 ? (totalEal / buildingExposure) * 1000 : null;
 
     const perils = [
-      { name: "Inland Flood", icon: "🌊", score: row.fema_inland_flood_risk_score, rating: row.fema_inland_flood_risk_rating, eal: row.fema_inland_flood_expected_annual_loss },
-      { name: "Coastal Flood & Surge", icon: "🌊", score: row.fema_coastal_flood_risk_score, rating: row.fema_coastal_flood_risk_rating, eal: row.fema_coastal_flood_expected_annual_loss },
-      { name: "Hurricane Wind", icon: "🌀", score: row.fema_hurricane_risk_score, rating: row.fema_hurricane_risk_rating, eal: row.fema_hurricane_expected_annual_loss },
-      { name: "Tornado", icon: "🌪️", score: row.fema_tornado_risk_score, rating: row.fema_tornado_risk_rating, eal: row.fema_tornado_expected_annual_loss },
-      { name: "Severe Hail", icon: "⛈️", score: row.fema_hail_risk_score, rating: row.fema_hail_risk_rating, eal: row.fema_hail_expected_annual_loss },
-      { name: "Wildfire", icon: "🔥", score: row.fema_wildfire_risk_score, rating: row.fema_wildfire_risk_rating, eal: row.fema_wildfire_expected_annual_loss },
-      { name: "Earthquake", icon: "🌋", score: row.fema_earthquake_risk_score, rating: row.fema_earthquake_risk_rating, eal: row.fema_earthquake_expected_annual_loss },
-      { name: "Damaging Wind", icon: "💨", score: row.fema_strong_wind_risk_score, rating: row.fema_strong_wind_risk_rating, eal: row.fema_strong_wind_expected_annual_loss },
+      { name: "Inland Flood", icon: iconSvg("waves", 15), score: row.fema_inland_flood_risk_score, rating: row.fema_inland_flood_risk_rating, eal: row.fema_inland_flood_expected_annual_loss },
+      { name: "Coastal Flood & Surge", icon: iconSvg("waves", 15), score: row.fema_coastal_flood_risk_score, rating: row.fema_coastal_flood_risk_rating, eal: row.fema_coastal_flood_expected_annual_loss },
+      { name: "Hurricane Wind", icon: iconSvg("storm", 15), score: row.fema_hurricane_risk_score, rating: row.fema_hurricane_risk_rating, eal: row.fema_hurricane_expected_annual_loss },
+      { name: "Tornado", icon: iconSvg("tornado", 15), score: row.fema_tornado_risk_score, rating: row.fema_tornado_risk_rating, eal: row.fema_tornado_expected_annual_loss },
+      { name: "Severe Hail", icon: iconSvg("hail", 15), score: row.fema_hail_risk_score, rating: row.fema_hail_risk_rating, eal: row.fema_hail_expected_annual_loss },
+      { name: "Wildfire", icon: iconSvg("fire", 15), score: row.fema_wildfire_risk_score, rating: row.fema_wildfire_risk_rating, eal: row.fema_wildfire_expected_annual_loss },
+      { name: "Earthquake", icon: iconSvg("quake", 15), score: row.fema_earthquake_risk_score, rating: row.fema_earthquake_risk_rating, eal: row.fema_earthquake_expected_annual_loss },
+      { name: "Damaging Wind", icon: iconSvg("wind", 15), score: row.fema_strong_wind_risk_score, rating: row.fema_strong_wind_risk_rating, eal: row.fema_strong_wind_expected_annual_loss },
     ].filter(p => Number.isFinite(Number(p.score)) || Number.isFinite(Number(p.eal)));
 
     perils.forEach(p => {
@@ -903,12 +905,12 @@ export function createRiskCard(ctx) {
     const countryName = row.country_name || row.NAME || code;
 
     const perils = [
-      { name: "INFORM Multi-Hazard Risk", icon: "🌐", score: row.inform_risk != null ? row.inform_risk * 10 : null, eal: null, rating: row.inform_risk > 6.5 ? "Very High" : (row.inform_risk > 5 ? "High" : (row.inform_risk > 3.5 ? "Moderate" : "Low")) },
-      { name: "ND-GAIN Climate Vulnerability", icon: "🌡️", score: row.ndgain_vulnerability != null ? row.ndgain_vulnerability * 100 : null, rating: row.ndgain_vulnerability > 0.55 ? "High" : "Moderate" },
-      { name: "ND-GAIN Adaptation Readiness", icon: "🛡️", score: row.ndgain_readiness != null ? row.ndgain_readiness * 100 : null, rating: row.ndgain_readiness > 0.5 ? "High" : "Low" },
-      { name: "WRI Aqueduct Water Stress", icon: "💧", score: row.wri_water_stress != null ? row.wri_water_stress * 20 : null, rating: row.wri_water_stress > 4 ? "Extremely High" : (row.wri_water_stress > 3 ? "High" : "Low") },
-      { name: "CRED EM-DAT Recorded Disasters", icon: "🚨", score: null, frequency: row.emdat_disaster_count, eal: null, rating: "-" },
-      { name: "UN FAO Cereal Yield Anomaly", icon: "🌾", score: null, eal: null, rating: row.cereal_yield_anomaly_pct != null ? `${row.cereal_yield_anomaly_pct.toFixed(1)}%` : "-" },
+      { name: "INFORM Multi-Hazard Risk", icon: iconSvg("globe", 15), score: row.inform_risk != null ? row.inform_risk * 10 : null, eal: null, rating: row.inform_risk > 6.5 ? "Very High" : (row.inform_risk > 5 ? "High" : (row.inform_risk > 3.5 ? "Moderate" : "Low")) },
+      { name: "ND-GAIN Climate Vulnerability", icon: iconSvg("heat", 15), score: row.ndgain_vulnerability != null ? row.ndgain_vulnerability * 100 : null, rating: row.ndgain_vulnerability > 0.55 ? "High" : "Moderate" },
+      { name: "ND-GAIN Adaptation Readiness", icon: iconSvg("shield", 15), score: row.ndgain_readiness != null ? row.ndgain_readiness * 100 : null, rating: row.ndgain_readiness > 0.5 ? "High" : "Low" },
+      { name: "WRI Aqueduct Water Stress", icon: iconSvg("droplet", 15), score: row.wri_water_stress != null ? row.wri_water_stress * 20 : null, rating: row.wri_water_stress > 4 ? "Extremely High" : (row.wri_water_stress > 3 ? "High" : "Low") },
+      { name: "CRED EM-DAT Recorded Disasters", icon: iconSvg("alert", 15), score: null, frequency: row.emdat_disaster_count, eal: null, rating: "-" },
+      { name: "UN FAO Cereal Yield Anomaly", icon: iconSvg("crop", 15), score: null, eal: null, rating: row.cereal_yield_anomaly_pct != null ? `${row.cereal_yield_anomaly_pct.toFixed(1)}%` : "-" },
     ];
 
     return {
@@ -1006,8 +1008,8 @@ export function createRiskCard(ctx) {
 
     let marketTier = {
       id: "suburban_standard",
-      badge: "🏡 Standard Suburban",
-      shortBadge: "🏡 Suburban Tier",
+      badge: `${iconSvg("home", 13)}Standard Suburban`,
+      shortBadge: `${iconSvg("home", 12)}Suburban Tier`,
       structureRatio: 0.80,
       landRatio: 0.20,
       note: "Standard allocation: 80% structural rebuild, 20% land/lot value.",
@@ -1016,8 +1018,8 @@ export function createRiskCard(ctx) {
     if (tractMedianVal >= 650000 || (tractMedianVal >= 475000 && (isHighValueState || hasCoastal))) {
       marketTier = {
         id: "coastal_high",
-        badge: "🌊 High Land-Value Coastal/Metro",
-        shortBadge: "🌊 Coastal / Metro Tier",
+        badge: `${iconSvg("waves", 13)}High Land-Value Coastal/Metro`,
+        shortBadge: `${iconSvg("waves", 12)}Coastal / Metro Tier`,
         structureRatio: 0.65,
         landRatio: 0.35,
         note: "Land lot accounts for ~35% of market value. Insurance covers physical structure (65% RCV).",
@@ -1025,8 +1027,8 @@ export function createRiskCard(ctx) {
     } else if (tractMedianVal < 200000) {
       marketTier = {
         id: "rural_low",
-        badge: "🌾 Low-Cost / Depressed Market",
-        shortBadge: "🌾 Rural / Low-Cost Tier",
+        badge: `${iconSvg("crop", 13)}Low-Cost / Depressed Market`,
+        shortBadge: `${iconSvg("crop", 12)}Rural / Low-Cost Tier`,
         structureRatio: 1.25,
         landRatio: 0.0,
         note: "Reconstruction cost exceeds depressed sales price (~125% of market value needed to rebuild).",
@@ -1788,7 +1790,7 @@ function renderCardModal(data) {
                   <tr>
                     <td>
                       <div class="peril-name-cell">
-                        <span class="peril-icon">${peril.icon || "⚠️"}</span>
+                        <span class="peril-icon">${peril.icon || iconSvg("alert", 15)}</span>
                         <strong>${ctx.escapeHtml(peril.name)}</strong>
                       </div>
                     </td>
@@ -1854,7 +1856,7 @@ function renderCardModal(data) {
                 <span class="section-sub">NFIP community classification, policyholder premium mitigation discounts, and municipal resilience benchmarks.</span>
               </div>
               <span class="crs-badge">
-                🛡️ CRS Class ${crsInfo.class} (${crsInfo.discount} SFHA Discount)
+                ${iconSvg("shield", 14)}CRS Class ${crsInfo.class} (${crsInfo.discount} SFHA Discount)
               </span>
             </div>
           </div>
@@ -1912,11 +1914,11 @@ function renderCardModal(data) {
           <div class="section-header">
             <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 8px;">
               <div>
-                <h3>🚒 Critical Infrastructure &amp; Emergency Response Proximity</h3>
+                <h3>${iconSvg("fire", 16)}Critical Infrastructure &amp; Emergency Response Proximity</h3>
                 <span class="section-sub">Bundled US HIFLD facility coverage (${ctx.escapeHtml(data.infrastructure.scopeLabel)}) and estimated ISO fire protection tier.</span>
               </div>
               <span class="infra-iso-badge iso-${data.infrastructure.isoProxy.badgeClass}">
-                🔥 Est. ISO ${ctx.escapeHtml(data.infrastructure.isoProxy.ppcClass)} (${data.infrastructure.isoProxy.rateDeltaPct > 0 ? "+" + data.infrastructure.isoProxy.rateDeltaPct + "%" : (data.infrastructure.isoProxy.rateDeltaPct < 0 ? data.infrastructure.isoProxy.rateDeltaPct + "%" : "Baseline")})
+                ${iconSvg("fire", 13)}Est. ISO ${ctx.escapeHtml(data.infrastructure.isoProxy.ppcClass)} (${data.infrastructure.isoProxy.rateDeltaPct > 0 ? "+" + data.infrastructure.isoProxy.rateDeltaPct + "%" : (data.infrastructure.isoProxy.rateDeltaPct < 0 ? data.infrastructure.isoProxy.rateDeltaPct + "%" : "Baseline")})
               </span>
             </div>
           </div>
@@ -1924,7 +1926,7 @@ function renderCardModal(data) {
           <div class="infra-risk-grid">
             <div class="infra-risk-card">
               <div class="infra-risk-top">
-                <span class="infra-risk-title">🏥 Hospitals</span>
+                <span class="infra-risk-title">${iconSvg("hospital", 14)}Hospitals</span>
                 <span class="infra-risk-count">${data.infrastructure.counts.hospitals.toLocaleString()} in ${data.geographyType === "State" ? "State" : "County"}</span>
               </div>
               ${data.infrastructure.nearest.hospitals ? `
@@ -1939,7 +1941,7 @@ function renderCardModal(data) {
 
             <div class="infra-risk-card">
               <div class="infra-risk-top">
-                <span class="infra-risk-title">🚒 Fire Stations</span>
+                <span class="infra-risk-title">${iconSvg("fire", 14)}Fire Stations</span>
                 <span class="infra-risk-count">${data.infrastructure.counts.fire_stations.toLocaleString()} in ${data.geographyType === "State" ? "State" : "County"}</span>
               </div>
               ${data.infrastructure.nearest.fire_stations ? `
@@ -1953,7 +1955,7 @@ function renderCardModal(data) {
 
             <div class="infra-risk-card">
               <div class="infra-risk-top">
-                <span class="infra-risk-title">🚓 Law Enforcement</span>
+                <span class="infra-risk-title">${iconSvg("shield", 14)}Law Enforcement</span>
                 <span class="infra-risk-count">${data.infrastructure.counts.police_stations.toLocaleString()} in ${data.geographyType === "State" ? "State" : "County"}</span>
               </div>
               ${data.infrastructure.nearest.police_stations ? `
@@ -1977,7 +1979,7 @@ function renderCardModal(data) {
           <div class="section-header">
             <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 8px;">
               <div>
-                <h3>🧮 Interactive Property Insurance &amp; Risk Premium Calculator</h3>
+                <h3>${iconSvg("calc", 16)}Interactive Property Insurance &amp; Risk Premium Calculator</h3>
                 <span class="section-sub">Actuarial projection comparing your property against the ${ctx.escapeHtml(data.geographyType)} baseline.</span>
               </div>
               <span class="calc-status-badge" id="calcEngineBadge">Dual-Engine: FEMA NFIP + Private HO-3</span>
@@ -1993,10 +1995,10 @@ function renderCardModal(data) {
               </label>
               <div class="calc-pills-row" id="propertyTypeRow">
                 <button type="button" class="calc-pill active" data-prop="single_family" id="propTypeSfBtn">
-                  <span style="margin-right: 6px;">🏡</span> Single-Family Home (HO-3 / HO-5)
+                  ${iconSvg("home", 14)} Single-Family Home (HO-3 / HO-5)
                 </button>
                 <button type="button" class="calc-pill" data-prop="condo" id="propTypeCondoBtn">
-                  <span style="margin-right: 6px;">🏢</span> Condominium / Townhome (HO-6 Walls-In)
+                  ${iconSvg("building", 14)} Condominium / Townhome (HO-6 Walls-In)
                 </button>
               </div>
             </div>
@@ -2059,10 +2061,10 @@ function renderCardModal(data) {
                 <span class="calc-control-hint">Peril type determines whether FEMA (Flood) or Private (Homeowners) penalizes</span>
               </label>
               <div class="calc-pills-row" id="claimTypeRow">
-                <button type="button" class="calc-pill active" data-type="water">💧 Plumbing / Water</button>
-                <button type="button" class="calc-pill" data-type="flood">🌊 Flood / Surge</button>
-                <button type="button" class="calc-pill" data-type="wind">🌪️ Wind / Storm</button>
-                <button type="button" class="calc-pill" data-type="fire">🔥 Fire / Structural</button>
+                <button type="button" class="calc-pill active" data-type="water">${iconSvg("droplet", 13)}Plumbing / Water</button>
+                <button type="button" class="calc-pill" data-type="flood">${iconSvg("waves", 13)}Flood / Surge</button>
+                <button type="button" class="calc-pill" data-type="wind">${iconSvg("tornado", 13)}Wind / Storm</button>
+                <button type="button" class="calc-pill" data-type="fire">${iconSvg("fire", 13)}Fire / Structural</button>
               </div>
             </div>
 
@@ -2073,7 +2075,7 @@ function renderCardModal(data) {
               </label>
               <div class="calc-mitigation-row" id="mitigationRow">
                 <button type="button" class="calc-mitigation-pill" id="mitWindBtn" data-mit="wind" title="Wind Mitigation: Impact-rated roof, hurricane clips, opening protection">
-                  <span class="mit-icon">🌪️</span>
+                  <span class="mit-icon">${iconSvg("tornado", 16)}</span>
                   <div class="mit-text">
                     <strong>Wind Mitigation</strong>
                     <small>-20% HO-3 Premium</small>
@@ -2081,7 +2083,7 @@ function renderCardModal(data) {
                   <span class="mit-check">✓</span>
                 </button>
                 <button type="button" class="calc-mitigation-pill" id="mitFireBtn" data-mit="fire" title="Defensible Space: Firewise certified perimeter & Class A fire-rated roof">
-                  <span class="mit-icon">🔥</span>
+                  <span class="mit-icon">${iconSvg("fire", 16)}</span>
                   <div class="mit-text">
                     <strong>Defensible Space</strong>
                     <small>-12% HO-3 Premium</small>
@@ -2089,7 +2091,7 @@ function renderCardModal(data) {
                   <span class="mit-check">✓</span>
                 </button>
                 <button type="button" class="calc-mitigation-pill" id="mitFloodBtn" data-mit="flood" title="Flood Mitigation: Certified freeboard & automatic hydrostatic flood vents">
-                  <span class="mit-icon">🌊</span>
+                  <span class="mit-icon">${iconSvg("waves", 16)}</span>
                   <div class="mit-text">
                     <strong>Elevated / Flood Vents</strong>
                     <small>-25% Flood Premium</small>
@@ -2106,7 +2108,7 @@ function renderCardModal(data) {
             <div class="calc-card flood-card">
               <div class="calc-card-header">
                 <div class="calc-card-title">
-                  <span class="calc-card-icon">🌊</span>
+                  <span class="calc-card-icon">${iconSvg("waves", 18)}</span>
                   <div>
                     <h4>FEMA Flood Insurance (NFIP)</h4>
                     <span class="calc-card-sub">Federally Backed • Risk Rating 2.0</span>
@@ -2158,7 +2160,7 @@ function renderCardModal(data) {
             <div class="calc-card ho-card">
               <div class="calc-card-header">
                 <div class="calc-card-title">
-                  <span class="calc-card-icon" id="hoCardIcon">🏡</span>
+                  <span class="calc-card-icon" id="hoCardIcon">${iconSvg("home", 18)}</span>
                   <div>
                     <h4 id="hoCardTitle">Homeowners / Hazard (HO-3)</h4>
                     <span class="calc-card-sub" id="hoCardSub">State Regulated • Private Market</span>
@@ -2223,7 +2225,7 @@ function renderCardModal(data) {
           <div class="calc-reins-section" id="calcReinsSection">
             <div class="calc-reins-header">
               <div class="calc-reins-title">
-                <span class="calc-reins-icon">🌐</span>
+                <span class="calc-reins-icon">${iconSvg("globe", 18)}</span>
                 <div>
                   <h4>Reinsurance &amp; Catastrophe Capital Stack</h4>
                   <span class="calc-reins-sub">Where your premium dollar goes: localized ground-up losses vs. global secondary reinsurance</span>
@@ -2432,7 +2434,7 @@ function renderCardModal(data) {
           <!-- FCIP / USDA RMA Policy Underwriting Context -->
           <div class="agri-narrative-box">
             <div class="agri-narrative-header">
-              <span class="agri-narrative-icon">🌾</span>
+              <span class="agri-narrative-icon">${iconSvg("crop", 16)}</span>
               <strong>Federal Crop Insurance Corporation (FCIP) Underwriting &amp; Subsidy Context</strong>
             </div>
             <p class="agri-narrative-text">
@@ -2446,7 +2448,7 @@ function renderCardModal(data) {
           </div>
           ` : `
           <div class="agri-urban-notice">
-            <div class="agri-urban-icon">🏙️</div>
+            <div class="agri-urban-icon">${iconSvg("building", 18)}</div>
             <div class="agri-urban-body">
               <strong>Urban or Non-Commercial Agricultural Jurisdiction</strong>
               <p>Total reported commercial cropland exposure in this jurisdiction is negligible (&lt; $100,000). Economic catastrophe loss is primarily concentrated in physical residential/commercial structures and infrastructure rather than agricultural commodities. USDA RMA Federal Crop Insurance Program (FCIP) policies are not materially active here.</p>
@@ -2562,7 +2564,7 @@ function renderCardModal(data) {
           ? "Dual-Engine: FEMA NFIP + Condo HO-6"
           : "Dual-Engine: FEMA NFIP + Private HO-3";
       }
-      if (hoCardIconEl) hoCardIconEl.textContent = res.isCondo ? "🏢" : "🏡";
+      if (hoCardIconEl) hoCardIconEl.innerHTML = iconSvg(res.isCondo ? "building" : "home", 18);
       if (hoCardTitleEl) {
         hoCardTitleEl.textContent = res.isCondo
           ? "Condo Unit-Owners (HO-6)"
@@ -2678,7 +2680,7 @@ function renderCardModal(data) {
 
       if (calcRcvSubtextEl) {
         if (res.isCondo) {
-          calcRcvSubtextEl.innerHTML = `<span class="calc-tier-tag">🏢 Condo HO-6</span> Interior Finishes (RCV): <strong>$${res.userStructuralRcv.toLocaleString()}</strong> (22% Walls-In) &bull; Exterior &amp; Roof: HOA Master Policy`;
+          calcRcvSubtextEl.innerHTML = `<span class="calc-tier-tag">${iconSvg("building", 12)}Condo HO-6</span> Interior Finishes (RCV): <strong>$${res.userStructuralRcv.toLocaleString()}</strong> (22% Walls-In) &bull; Exterior &amp; Roof: HOA Master Policy`;
         } else if (res.userLandVal > 0) {
           calcRcvSubtextEl.innerHTML = `<span class="calc-tier-tag">${res.marketTier.shortBadge}</span> Rebuild (RCV): <strong>$${res.userStructuralRcv.toLocaleString()}</strong> (${Math.round(res.marketTier.structureRatio * 100)}%) &bull; Land: $${res.userLandVal.toLocaleString()}`;
         } else {
@@ -3016,7 +3018,7 @@ function renderCardModal(data) {
       const copyBtn = document.getElementById("riskCardCopyBtn");
       if (copyBtn) {
         const orig = copyBtn.innerHTML;
-        copyBtn.innerHTML = `✅ Copied to Clipboard!`;
+        copyBtn.innerHTML = `${iconSvg("check", 14)}Copied to Clipboard!`;
         setTimeout(() => { copyBtn.innerHTML = orig; }, 2200);
       }
     }).catch(err => {

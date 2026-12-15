@@ -112,6 +112,36 @@
 
               </optgroup>
 
+              <optgroup label="California Wildfires">
+
+                <option value="ca_camp_2018">Camp Fire (2018)</option>
+
+                <option value="ca_woolsey_2018">Woolsey Fire (2018)</option>
+
+                <option value="ca_carr_2018">Carr Fire (2018)</option>
+
+                <option value="ca_mendocino_2018">Mendocino Complex (2018)</option>
+
+                <option value="ca_czu_2020">CZU Lightning Complex (2020)</option>
+
+                <option value="ca_lnu_glass_2020">LNU &amp; Glass Fires (2020)</option>
+
+                <option value="ca_north_complex_2020">North Complex Fire (2020)</option>
+
+                <option value="ca_creek_2020">Creek Fire (2020)</option>
+
+                <option value="ca_caldor_2021">Caldor Fire (2021)</option>
+
+                <option value="ca_dixie_2021">Dixie Fire (2021)</option>
+
+                <option value="ca_palisades_2025">Palisades Fire (2025)</option>
+
+                <option value="ca_eaton_2025">Eaton Fire (2025)</option>
+
+                <option value="ca_wildfires_2018_2023">2018-2023 CA Wildfires Cumulative (CDI)</option>
+
+              </optgroup>
+
             <optgroup label="National Coverage">
 
               <option value="nationwide_nfip_policies_2023">Nationwide NFIP Policies (2023)</option>
@@ -364,7 +394,7 @@
 
         <button type="button" id="countyCardBtn" class="secondary county-card-btn hidden" hidden>
 
-          📋 View County Underwriting Card
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>View County Underwriting Card
 
         </button>
 
@@ -413,31 +443,31 @@
           <label class="infra-option">
             <input type="checkbox" class="infra-checkbox" data-infra-key="hospitals">
             <span class="infra-dot" style="background:#ef4444;"></span>
-            <span class="infra-option-label">🏥 Hospitals</span>
+            <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>Hospitals</span>
             <span class="infra-option-count" id="infraCount-hospitals"></span>
           </label>
           <label class="infra-option">
             <input type="checkbox" class="infra-checkbox" data-infra-key="fire_stations">
             <span class="infra-dot" style="background:#f97316;"></span>
-            <span class="infra-option-label">🚒 Fire Stations</span>
+            <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1.5 3.2 5 5.3 5 9.5a5 5 0 1 1-10 0c0-2 1-3.9 2.2-5.2.3 1.4 1.3 2.2 2.3 2.2 0-2.4-.1-4.3.5-6.5z"/></svg>Fire Stations</span>
             <span class="infra-option-count" id="infraCount-fire_stations"></span>
           </label>
           <label class="infra-option">
             <input type="checkbox" class="infra-checkbox" data-infra-key="police_stations">
             <span class="infra-dot" style="background:#3b82f6;"></span>
-            <span class="infra-option-label">🚓 Law Enforcement</span>
+            <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 3v6c0 5-3.4 9.3-7 11-3.6-1.7-7-6-7-11V5l7-3z"/></svg>Law Enforcement</span>
             <span class="infra-option-count" id="infraCount-police_stations"></span>
           </label>
           <label class="infra-option">
             <input type="checkbox" class="infra-checkbox" data-infra-key="shelters">
             <span class="infra-dot" style="background:#10b981;"></span>
-            <span class="infra-option-label">🏫 Emergency Shelters</span>
+            <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9z"/><path d="M9 21v-6h6v6"/></svg>Emergency Shelters</span>
             <span class="infra-option-count" id="infraCount-shelters"></span>
           </label>
           <label class="infra-option">
             <input type="checkbox" class="infra-checkbox" data-infra-key="nursing_homes">
             <span class="infra-dot" style="background:#ec4899;"></span>
-            <span class="infra-option-label">🩺 Nursing Homes</span>
+            <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>Nursing Homes</span>
             <span class="infra-option-count" id="infraCount-nursing_homes"></span>
           </label>
 
@@ -446,65 +476,102 @@
             <label class="infra-option">
               <input type="checkbox" class="infra-checkbox" data-infra-key="dams">
               <span class="infra-dot" style="background:#06b6d4;"></span>
-              <span class="infra-option-label">💧 Hazard Dams</span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7l5.7 6.8a7.5 7.5 0 1 1-11.4 0L12 2.7z"/></svg>Hazard Dams</span>
               <span class="infra-option-count" id="infraCount-dams"></span>
             </label>
             <label class="infra-option">
               <input type="checkbox" class="infra-checkbox" data-infra-key="power_plants">
               <span class="infra-dot" style="background:#eab308;"></span>
-              <span class="infra-option-label">⚡ Power Plants</span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Power Plants</span>
               <span class="infra-option-count" id="infraCount-power_plants"></span>
             </label>
             <label class="infra-option">
               <input type="checkbox" class="infra-checkbox" data-infra-key="airports">
               <span class="infra-dot" style="background:#8b5cf6;"></span>
-              <span class="infra-option-label">✈️ Airports &amp; Heliports</span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>Airports &amp; Heliports</span>
               <span class="infra-option-count" id="infraCount-airports"></span>
             </label>
           </div>
 
           <div class="infra-roads-divider">
-            <div class="infra-group-label">Map &amp; Hazard Overlays</div>
+            <div class="infra-group-label">Map Overlays</div>
             <label class="infra-option">
               <input type="checkbox" id="infraRoadsCheckbox" class="infra-checkbox">
               <span class="infra-dot" style="background:#fbbf24;"></span>
-              <span class="infra-option-label">🛣️ Road Network Overlay</span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19L8 5M16 5l4 14M12 6v2M12 11v2M12 16v2"/></svg>Road Network Overlay</span>
             </label>
             <label class="infra-option">
               <input type="checkbox" id="infraRiversCheckbox" class="infra-checkbox">
               <span class="infra-dot" style="background:#38bdf8;"></span>
-              <span class="infra-option-label">🌊 Rivers &amp; Waterways</span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>Rivers &amp; Waterways</span>
               <span class="infra-option-count" id="infraCount-rivers"></span>
             </label>
             <label class="infra-option">
               <input type="checkbox" id="infraNfhlCheckbox" class="infra-checkbox">
               <span class="infra-dot" style="background:#0284c7;"></span>
-              <span class="infra-option-label">🟦 FEMA Flood Zones (z&ge;11)</span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>FEMA Flood Zones (z&ge;11)</span>
             </label>
+          </div>
+
+          <div class="infra-roads-divider">
+            <div class="infra-group-label" style="display:flex;align-items:center;justify-content:space-between;">
+              <span>Live Disaster Feeds</span>
+              <button type="button" id="liveFeedsRefreshBtn" class="nws-refresh-btn hidden" title="Refresh active live feeds">↻</button>
+            </div>
             <div class="nws-alerts-row">
               <label class="infra-option nws-option-flex">
                 <input type="checkbox" id="nwsAlertsCheckbox" class="infra-checkbox">
                 <span class="infra-dot" style="background:#a855f7;"></span>
-                <span class="infra-option-label">⛈️ Live NWS Alerts</span>
+                <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 16H7a4.5 4.5 0 0 1-.4-9A5.5 5.5 0 0 1 17 8a3.5 3.5 0 0 1 .5 8z"/><polyline points="13 13 10 18 14 18 11 22"/></svg>Live NWS Alerts</span>
                 <span class="infra-option-count" id="nwsAlertsCount"></span>
               </label>
               <button type="button" id="nwsAlertsRefreshBtn" class="nws-refresh-btn hidden" title="Refresh live NWS alerts">↻</button>
             </div>
             <div id="nwsAlertsLegend" class="nws-alerts-legend hidden"></div>
+            <label class="infra-option">
+              <input type="checkbox" class="infra-checkbox live-feed-checkbox" data-live-feed="flood_gauges">
+              <span class="infra-dot" style="background:#eab308;"></span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>Flood Gauges (NOAA)</span>
+              <span class="infra-option-count" id="liveCount-flood_gauges"></span>
+            </label>
+            <label class="infra-option">
+              <input type="checkbox" class="infra-checkbox live-feed-checkbox" data-live-feed="wildfire_perimeters">
+              <span class="infra-dot" style="background:#ef4444;"></span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1.5 3.2 5 5.3 5 9.5a5 5 0 1 1-10 0c0-2 1-3.9 2.2-5.2.3 1.4 1.3 2.2 2.3 2.2 0-2.4-.1-4.3.5-6.5z"/></svg>Active Wildfires (NIFC)</span>
+              <span class="infra-option-count" id="liveCount-wildfire_perimeters"></span>
+            </label>
+            <label class="infra-option">
+              <input type="checkbox" class="infra-checkbox live-feed-checkbox" data-live-feed="live_earthquakes">
+              <span class="infra-dot" style="background:#f97316;"></span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2 12 6 12 9 4 14 20 17 12 22 12"/></svg>Earthquakes M2.5+ (7 Days)</span>
+              <span class="infra-option-count" id="liveCount-live_earthquakes"></span>
+            </label>
+            <label class="infra-option">
+              <input type="checkbox" class="infra-checkbox live-feed-checkbox" data-live-feed="spc_storm_reports">
+              <span class="infra-dot" style="background:#06b6d4;"></span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H3M18 8H6M19 12H9M16 16h-6M11 20H9"/></svg>SPC Storm Reports (48h)</span>
+              <span class="infra-option-count" id="liveCount-spc_storm_reports"></span>
+            </label>
+            <label class="infra-option">
+              <input type="checkbox" class="infra-checkbox live-feed-checkbox" data-live-feed="smoke_plumes">
+              <span class="infra-dot" style="background:#64748b;"></span>
+              <span class="infra-option-label"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>Smoke Plumes (NOAA)</span>
+              <span class="infra-option-count" id="liveCount-smoke_plumes"></span>
+            </label>
           </div>
           <div id="infraStatusText" class="infra-status-text">Overlay nationwide facilities on the map.</div>
           <div class="infra-route-box">
             <div class="infra-route-controls">
               <select id="infraRouteType" class="infra-route-select" aria-label="Facility type for routing">
                 <option value="all">All Checked / Hospitals+Fire</option>
-                <option value="hospitals">🏥 Hospitals</option>
-                <option value="fire_stations">🚒 Fire Stations</option>
-                <option value="police_stations">🚓 Law Enforcement</option>
-                <option value="shelters">🏫 Emergency Shelters</option>
-                <option value="nursing_homes">🩺 Nursing Homes</option>
-                <option value="airports">✈️ Airports</option>
-                <option value="dams">💧 Hazard Dams</option>
-                <option value="power_plants">⚡ Power Plants</option>
+                <option value="hospitals">Hospitals</option>
+                <option value="fire_stations">Fire Stations</option>
+                <option value="police_stations">Law Enforcement</option>
+                <option value="shelters">Emergency Shelters</option>
+                <option value="nursing_homes">Nursing Homes</option>
+                <option value="airports">Airports</option>
+                <option value="dams">Hazard Dams</option>
+                <option value="power_plants">Power Plants</option>
               </select>
               <select id="infraRouteCount" class="infra-route-select infra-route-count" aria-label="Number of nearest facilities">
                 <option value="3" selected>Top 3</option>
@@ -513,7 +580,7 @@
               </select>
             </div>
             <div class="infra-route-actions">
-              <button type="button" id="infraRoutePickBtn" class="infra-route-btn">📍 Route from Map Point</button>
+              <button type="button" id="infraRoutePickBtn" class="infra-route-btn"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Route from Map Point</button>
               <button type="button" id="infraRouteClearBtn" class="infra-route-clear-btn hidden" title="Clear routes">Clear</button>
             </div>
             <div id="infraAddressBox" class="infra-address-box hidden">
@@ -596,6 +663,10 @@
           <button type="button" class="dashboard-tab" data-tab="stats" role="tab" aria-selected="false">Statistics</button>
 
         </nav>
+
+        <button type="button" id="methodologyBtn" class="methodology-trigger-btn" title="Methodology &amp; Data Dictionary (M)" aria-label="Open Methodology &amp; Data Dictionary">?</button>
+
+        <a href="peril-duel.html" target="_blank" rel="noopener noreferrer" class="methodology-trigger-btn game-trigger-btn" title="Play Peril Duel — Daily Risk Game (Opens in new tab)" aria-label="Play Peril Duel Daily Risk Game"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M17 13h.01"/></svg></a>
 
       </section>
 

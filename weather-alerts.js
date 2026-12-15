@@ -1,3 +1,5 @@
+import { iconSvg } from "./icons.js";
+
 /**
  * Live NWS Active Weather Alerts Overlay for MapLibre GL
  * Fetches active warnings/watches/advisories from api.weather.gov/alerts/active
@@ -26,30 +28,30 @@ export function createWeatherAlertsLayer({ maplibregl, getMap, getCountiesGeoJso
     const ev = String(props?.event || "");
     const sev = String(props?.severity || "");
     if (/tornado|tsunami|extreme wind/i.test(ev)) {
-      return { color: "#ef4444", category: "Tornado / Extreme", icon: "🌪️" };
+      return { color: "#ef4444", category: "Tornado / Extreme", icon: "tornado" };
     }
     if (/red flag|fire weather|wildfire/i.test(ev)) {
-      return { color: "#dc2626", category: "Fire Weather", icon: "🔥" };
+      return { color: "#dc2626", category: "Fire Weather", icon: "fire" };
     }
     if (/hurricane|tropical storm|typhoon|storm surge/i.test(ev)) {
-      return { color: "#f97316", category: "Tropical / Surge", icon: "🌀" };
+      return { color: "#f97316", category: "Tropical / Surge", icon: "storm" };
     }
     if (/severe thunderstorm|high wind|wind/i.test(ev)) {
-      return { color: "#f97316", category: "Severe / Wind", icon: "⛈️" };
+      return { color: "#f97316", category: "Severe / Wind", icon: "storm" };
     }
     if (/flood|flash flood|coastal flood|hydrologic/i.test(ev)) {
-      return { color: "#0ea5e9", category: "Flood", icon: "🌊" };
+      return { color: "#0ea5e9", category: "Flood", icon: "waves" };
     }
     if (/heat|excessive heat/i.test(ev)) {
-      return { color: "#f59e0b", category: "Extreme Heat", icon: "🌡️" };
+      return { color: "#f59e0b", category: "Extreme Heat", icon: "heat" };
     }
     if (/winter|blizzard|ice|freeze|frost|cold|snow|avalanche/i.test(ev)) {
-      return { color: "#a855f7", category: "Winter / Freeze", icon: "❄️" };
+      return { color: "#a855f7", category: "Winter / Freeze", icon: "snow" };
     }
     if (sev === "Extreme" || sev === "Severe") {
-      return { color: "#f97316", category: "Severe Alert", icon: "⚠️" };
+      return { color: "#f97316", category: "Severe Alert", icon: "alert" };
     }
-    return { color: "#eab308", category: "Advisory", icon: "⚠️" };
+    return { color: "#eab308", category: "Advisory", icon: "alert" };
   }
 
   async function ensureCountyIndex() {
@@ -105,7 +107,7 @@ export function createWeatherAlertsLayer({ maplibregl, getMap, getCountiesGeoJso
       <div class="nws-popup">
         <div class="nws-popup-header">
           <div class="nws-popup-badge" style="background: ${escapeHtml(p.color || "#f97316")};">
-            <span>${p.icon || "⚠️"}</span>
+            ${iconSvg(p.icon || "alert", 14)}
             <span>${escapeHtml(p.event || "Weather Alert")}</span>
           </div>
         </div>
