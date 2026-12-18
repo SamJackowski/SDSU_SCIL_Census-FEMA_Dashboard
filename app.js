@@ -19,6 +19,7 @@ import { createInfrastructureLayer } from "./infrastructure-layer.js";
 import { createWeatherAlertsLayer } from "./weather-alerts.js";
 import { createLiveHazardsLayer } from "./live-hazards.js";
 import { createMethodologyModal } from "./methodology-modal.js";
+import { createCatModelTab } from "./cat-model.js";
 import { iconSvg } from "./icons.js";
 
 
@@ -1538,6 +1539,8 @@ const els = Object.fromEntries(
 
     "statsSection",
 
+    "catModelSection",
+
     "dashboardTabs",
 
     "mapChart",
@@ -1567,18 +1570,6 @@ const els = Object.fromEntries(
     "themeToggle",
 
     "themeToggleText",
-
-    "variableMetadata",
-
-    "metadataTitle",
-
-    "metadataDefinition",
-
-    "metadataUnit",
-
-    "metadataInterpretation",
-
-    "metadataSource",
 
     "yearSlider",
 
@@ -7199,42 +7190,6 @@ async function renderAnalysis() {
 
 
 
-function renderVariableMetadata() {
-
-  const defaults = defaultMetadata(state.variable);
-
-  const overrides = variableMetadataOverrides[state.variable] || {};
-
-
-
-  const meta = {
-
-    ...defaults,
-
-    ...overrides,
-
-  };
-
-
-
-  els.metadataTitle.textContent = variableLabel(state.variable);
-
-  els.metadataDefinition.textContent = meta.definition;
-
-  els.metadataUnit.textContent = meta.unit;
-
-  els.metadataInterpretation.textContent = meta.interpretation;
-
-  els.metadataSource.textContent = meta.source;
-
-
-
-  els.variableMetadata.classList.remove("hidden");
-
-}
-
-
-
 function syncLiveRiskModeUI() {
   const live = isLiveRiskMode();
   const infraCard = document.getElementById("infraLayerControl");
@@ -7244,9 +7199,6 @@ function syncLiveRiskModeUI() {
   document.querySelectorAll(".choropleth-only-field, .year-animation-field").forEach((el) => {
     el.classList.toggle("hidden", live);
   });
-  if (els.variableMetadata) {
-    els.variableMetadata.classList.toggle("hidden", live);
-  }
   if (els.countyCardBtn && live) {
     els.countyCardBtn.classList.add("hidden");
     els.countyCardBtn.setAttribute("hidden", "");
@@ -7280,6 +7232,8 @@ function renderVisibility() {
     trend: els.trendSection,
 
     stats: els.statsSection,
+
+    catmodel: els.catModelSection,
 
   };
 
@@ -7408,8 +7362,6 @@ function render() {
 
   updateTabAvailability();
 
-  renderVariableMetadata();
-
   const data = filtered();
 
   const selectedStates = selectedStateNames();
@@ -7526,6 +7478,8 @@ function render() {
 
     if (state.activeTab === "stats") renderStats(data);
 
+    if (state.activeTab === "catmodel") catModelTab.render().catch(console.error);
+
     return;
 
   }
@@ -7556,6 +7510,8 @@ function render() {
 
     }
 
+    if (state.activeTab === "catmodel") catModelTab.render().catch(console.error);
+
     return;
 
   }
@@ -7579,6 +7535,8 @@ function render() {
   if (state.activeTab === "trend") renderTrend();
 
   if (state.activeTab === "stats") renderStats(data);
+
+  if (state.activeTab === "catmodel") catModelTab.render().catch(console.error);
 
 }
 
@@ -8744,6 +8702,34 @@ const riskCard = createRiskCard({
 
 });
 
+const catModelTab = createCatModelTab({
+  getState: () => state,
+  getPlotTheme: plotTheme,
+  isDarkMode,
+  escapeHtml,
+  loadParquet,
+  loadTractMetadata,
+  tractStates: TRACT_STATES,
+  ensureCountyRows: async () => {
+    if (cachedCountyRows && cachedCountyRows.length) return cachedCountyRows;
+    const parquetRows = await loadParquet("data/acs_county_year_fema_flood_risk.parquet");
+    cachedCountyRows = parquetRows.map(normalizeRow);
+    return cachedCountyRows;
+  },
+  getCountyLookup: async () => {
+    await loadCountyLookup();
+    return countyLookup;
+  },
+  getFilteredMapSelection: () => {
+    if (state.geography === "tract") {
+      const tractList = filtered();
+      if (tractList && tractList.length) return tractList;
+    }
+    if (state.geography === "county") return filtered();
+    return (cachedCountyRows || []).filter((r) => Number(r.year) === 2023 && rowMatchesStates(r));
+  },
+});
+
 
 
 els.statsViewTabs.addEventListener("click", (event) => {
@@ -9828,6 +9814,7 @@ els.resetButton.addEventListener("click", () => {
 els.themeToggle.addEventListener("click", () => {
 
   setTheme(isDarkMode() ? "light" : "dark");
+  catModelTab.redrawIfActive();
 
 });
 
@@ -14204,8 +14191,8 @@ document.addEventListener("keydown", (e) => {
 
   const keyLower = e.key.toLowerCase();
 
-  if (keyLower === "1" || keyLower === "2" || keyLower === "3") {
-    const tabMap = { "1": "map", "2": "trend", "3": "stats" };
+  if (keyLower === "1" || keyLower === "2" || keyLower === "3" || keyLower === "4") {
+    const tabMap = { "1": "map", "2": "trend", "3": "stats", "4": "catmodel" };
     const tabName = tabMap[keyLower];
     const tabBtn = els.dashboardTabs?.querySelector(`.dashboard-tab[data-tab="${tabName}"]`);
     if (tabBtn && !tabBtn.disabled) {

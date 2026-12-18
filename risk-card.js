@@ -1588,7 +1588,7 @@ function renderCardModal(data) {
 
     content.innerHTML = `
       <div class="risk-card-print-header">
-        <div class="print-brand">iCHARMrisk | Catastrophe Risk &amp; Underwriting Assessment Report</div>
+        <div class="print-brand">iCHARM Risk | Catastrophe Risk &amp; Underwriting Assessment Report</div>
         <div class="print-meta">Evaluation Vintage: ${data.year} Benchmark • Report Generated: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>
       </div>
 
@@ -2498,7 +2498,7 @@ function renderCardModal(data) {
         <div class="footer-note">
           <strong>Underwriting Advisory:</strong> This risk profile compiles data from FEMA's National Risk Index (NRI) and the U.S. Census Bureau American Community Survey. Expected Annual Loss (EAL) represents modeled average annualized direct damage before reinsurance recoveries and policy deductibles.
         </div>
-        <div class="footer-stamp">SDSU SCIL Dashboard • iCHARMrisk Insurance Suite</div>
+        <div class="footer-stamp">SDSU SCIL Dashboard • iCHARM Risk Insurance Suite</div>
       </div>
     `;
 

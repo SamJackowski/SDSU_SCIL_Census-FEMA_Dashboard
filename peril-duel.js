@@ -1035,7 +1035,7 @@ function createUsMapWidget(canvas, getTheme) {
   els.shareBtn.addEventListener("click", () => {
     const score = results.filter((x) => x.won).length;
     const grid = results.map((r) => (r.won ? "🟩" : "🟥")).join("");
-    const title = isPractice ? "iCHARMrisk Peril Duel (Practice)" : `iCHARMrisk Peril Duel #${duelNum}`;
+    const title = isPractice ? "iCHARM Risk Peril Duel (Practice)" : `iCHARM Risk Peril Duel #${duelNum}`;
     const txt = `${title} — ${score}/${rounds.length}\n${grid}\n${window.location.href}`;
     navigator.clipboard?.writeText(txt).then(() => {
       const orig = els.shareBtn.innerHTML;

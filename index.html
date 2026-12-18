@@ -8,7 +8,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-  <title>iCHARMrisk</title>
+  <title>iCHARM Risk</title>
 
   <link rel="icon" href="data:,">
 
@@ -30,7 +30,7 @@
 
       <div class="brand">
 
-        <h1 class="icharmrisk-logo">iCHARMrisk</h1>
+        <h1 class="icharmrisk-logo">iCHARM Risk</h1>
 
         <p>Explore climate risk, natural hazards, and socioeconomic data across global and community scales.</p>
 
@@ -662,6 +662,8 @@
 
           <button type="button" class="dashboard-tab" data-tab="stats" role="tab" aria-selected="false">Statistics</button>
 
+          <button type="button" class="dashboard-tab" data-tab="catmodel" role="tab" aria-selected="false">Cat Model</button>
+
         </nav>
 
         <button type="button" id="methodologyBtn" class="methodology-trigger-btn" title="Methodology &amp; Data Dictionary (M)" aria-label="Open Methodology &amp; Data Dictionary">?</button>
@@ -994,50 +996,6 @@
 
 
 
-      <section id="variableMetadata" class="metadata-card hidden">
-
-      <h3 id="metadataTitle"></h3>
-
-      <p id="metadataDefinition"></p>
-
-
-
-      <div class="metadata-grid">
-
-        <div>
-
-          <strong>Unit</strong>
-
-          <div id="metadataUnit"></div>
-
-        </div>
-
-
-
-        <div>
-
-          <strong>Interpretation</strong>
-
-          <div id="metadataInterpretation"></div>
-
-        </div>
-
-
-
-        <div>
-
-          <strong>Source</strong>
-
-          <div id="metadataSource"></div>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
       <section id="statsSection" class="section-card hidden">
 
         <h2>Statistics</h2>
@@ -1349,6 +1307,16 @@
           <div id="eventLorenzChart" class="chart event-chart"></div>
 
         </div>
+
+      </section>
+
+      <section id="catModelSection" class="section-card hidden">
+
+        <h2>Catastrophe Model &amp; Portfolio EP Engine</h2>
+
+        <div id="catModelSubtitle" class="subtle">Stochastic Exceedance Probability (OEP / AEP) simulation and Excess-of-Loss reinsurance layer stress-testing calibrated to FEMA NRI hazard benchmarks.</div>
+
+        <div id="catModelRoot"></div>
 
       </section>
 

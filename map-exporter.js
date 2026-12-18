@@ -350,7 +350,7 @@ export function initMapExporter({
     ctx.fillStyle = isDark ? "#94a3b8" : "#64748b";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText("San Diego State University — Center for Complex Human-Environmental Systems (SCIL) | iCHARMrisk", padX, footerY);
+    ctx.fillText("San Diego State University — Center for Complex Human-Environmental Systems (SCIL) | iCHARM Risk", padX, footerY);
 
     // Right footer: Date & Source
     ctx.textAlign = "right";
