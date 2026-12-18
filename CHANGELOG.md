@@ -77,4 +77,10 @@
 ## Version 1.1.5.1 (12/14/2026) 
 - Added new help button (accessed by "?" icon in the upper right) which allows users to search variables as well as view the source pages and open the map
 - Added new game button (accessed by controller icon next to the ?) which allows users to access the learning games I have made for this website
-- Games currently only include "peril duel", which is a daily guessing game where users guess higher or lower for certain US counties. 
+- Games currently only include "peril duel", which is a daily guessing game where users guess higher or lower for certain US counties.
+
+## Version 1.1.6 (12/18/2026) [Catastrophe Modeling Update]
+- Added Cat Model tab on the upper header
+- Allows for simulating, creating, and replaying disaster scenarios to see damages as well as insurance and reinsurance burdens
+- BETA feature not currently tested for mobile
+- Future update will involve changing domain off github hosted site
